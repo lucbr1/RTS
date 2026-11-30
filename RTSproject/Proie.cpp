@@ -2,7 +2,8 @@
 #include "fonctions.hpp"
 
 
-CProie::CProie(int x, int y, unsigned int age) : CEntite(x, y, age, tempsMortDeFaimH)
+
+CProie::CProie(int x, int y, unsigned int age) : CEntite(x, y, age, randomizer(tempsMortDeFaimH/2, tempsMortDeFaimH))
 {
 }
 

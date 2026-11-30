@@ -107,7 +107,7 @@ public:
 	// ajoute un interrupteur sur la ligne du libellé ; le curseur n'est actif que s'il est allumé
 	CCurseur& avecInterrupteur(bool& valeur);
 
-	float hauteur() const override { return 60.f; }
+	float hauteur() const override { return 56.f; } // un peu serré pour que le menu tienne dans la fenêtre
 	bool appuyer(sf::Vector2f souris) override;
 	bool glisser(sf::Vector2f souris) override;
 	bool relacher() override;

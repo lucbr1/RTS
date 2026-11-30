@@ -68,7 +68,7 @@ void CGrille::reset()
 		{
 			int x = randomizer(0, xMax);
 			int y = randomizer(0, yMax);
-			grille[y][x].predateurs.push_back(new CPredateur(x, y, ageMinReproduction));
+			grille[y][x].predateurs.push_back(new CPredateur(x, y, ageMinReproductionC));
 		}
 	}
 	if (spawnH)
@@ -77,7 +77,7 @@ void CGrille::reset()
 		{
 			int x = randomizer(0, xMax);
 			int y = randomizer(0, yMax);
-			grille[y][x].proies.push_back(new CProie(x, y, ageMinReproduction));
+			grille[y][x].proies.push_back(new CProie(x, y, ageMinReproductionH));
 		}
 	}
 	compterPopulations();
@@ -420,7 +420,12 @@ void CGrille::reproductionProies()
 				if (randomReel() >= tauxReproductionH)
 					continue;
 
-				cellule.proies.push_back(new CProie(static_cast<int>(x), static_cast<int>(y)));
+				// std::max : si min > max, randomizer diviserait par 0
+				unsigned int nbBebes = randomizer(naissanceMinH, std::max(naissanceMinH, naissanceMaxH));
+				for (size_t j = 0; j < nbBebes; ++j)
+				{
+					cellule.proies.push_back(new CProie(static_cast<int>(x), static_cast<int>(y)));
+				}
 				ajouterAnimation(NaissanceProie, reproducteurs[i]->getPosition());
 
 				if (estCeQueTempsAvantReproductionH)
@@ -502,7 +507,12 @@ void CGrille::naissancePredateur(CCellule& cellule, CPredateur* male, CPredateur
 	if (!male->peutSeReproduire() || !femelle->peutSeReproduire() || randomReel() >= tauxReproductionC)
 		return;
 
-	cellule.predateurs.push_back(new CPredateur(x, y));
+	// std::max : si min > max, randomizer diviserait par 0
+	unsigned int nbBebes = randomizer(naissanceMinC, std::max(naissanceMinC, naissanceMaxC));
+	for (size_t i = 0; i < nbBebes; ++i)
+	{
+		cellule.predateurs.push_back(new CPredateur(x, y));
+	}
 	ajouterAnimation(NaissancePredateur, male->getPosition());
 
 	if (estCeQueTempsAvantReproductionC)

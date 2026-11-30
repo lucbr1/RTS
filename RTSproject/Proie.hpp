@@ -9,6 +9,6 @@ class CProie : public CEntite
 public:
 	CProie(int x, int y, unsigned int age = 0);
 	void seDeplacer() override;
-	bool peutSeReproduire() const { return age >= ageMinReproduction && tempsAvantReproduction == 0 
+	bool peutSeReproduire() const { return age >= ageMinReproductionH && tempsAvantReproduction == 0 
 		&& (reproductionEnFonctionDeLaSatieteH ? getSatiete() > seuilSatieteReproductionH : true); }
 };

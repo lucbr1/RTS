@@ -30,7 +30,6 @@ public:
 	Sexe getSexe() const { return sexe; }
 	unsigned int getSatiete() const { return satiete; }
 	void setSatiete(unsigned int s) { satiete = s; }
-	bool peutSeReproduire() const { return age >= ageMinReproduction && tempsAvantReproduction == 0; }
 	void setTempsAvantReproduction(unsigned int temps) { tempsAvantReproduction = temps; }
 };
 

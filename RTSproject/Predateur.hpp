@@ -11,7 +11,7 @@ public:
 	CPredateur(int x, int y, unsigned int age = 0);
 	void seDeplacer() override;
 	bool peutSeReproduire() const {
-		return age >= ageMinReproduction && tempsAvantReproduction == 0
+		return age >= ageMinReproductionC && tempsAvantReproduction == 0
 			&& (reproductionEnFonctionDeLaSatieteC ? getSatiete() > seuilSatieteReproductionC : true);
 	}
 };

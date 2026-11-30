@@ -386,6 +386,9 @@ CInterface::CInterface(const sf::Font& font)
 	const sf::Color p = Theme::proie;
 	ajouter(proies, std::make_unique<CCurseur>(font, "Population initiale", popInitialeH, 0, 3000, p, nullptr, "", 10, true), &spawnH);
 	ajouter(proies, std::make_unique<CCurseur>(font, "Taux de reproduction", tauxReproductionH, p));
+	ajouter(proies, std::make_unique<CCurseur>(font, "Âge min. reproduction", ageMinReproductionH, 0, 120, p));
+	ajouter(proies, std::make_unique<CCurseur>(font, "Petits min. par portée", naissanceMinH, 1, 10, p, nullptr, ""));
+	ajouter(proies, std::make_unique<CCurseur>(font, "Petits max. par portée", naissanceMaxH, 1, 10, p, nullptr, ""));
 	ajouter(proies, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionH, 0, 50, p), &estCeQueTempsAvantReproductionH);
 	ajouter(proies, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionH, 0, 50, p), &reproductionEnFonctionDeLaSatieteH);
 	ajouter(proies, std::make_unique<CCurseur>(font, "Mort de faim après", tempsMortDeFaimH, 1, 50, p), &meurtDeFaimH);
@@ -395,6 +398,9 @@ CInterface::CInterface(const sf::Font& font)
 	const sf::Color c = Theme::predateur;
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Population initiale", popInitialeC, 0, 3000, c, nullptr, "", 10, true), &spawnC);
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Taux de reproduction", tauxReproductionC, c));
+	ajouter(predateurs, std::make_unique<CCurseur>(font, "Âge min. reproduction", ageMinReproductionC, 0, 120, c));
+	ajouter(predateurs, std::make_unique<CCurseur>(font, "Petits min. par portée", naissanceMinC, 1, 10, c, nullptr, ""));
+	ajouter(predateurs, std::make_unique<CCurseur>(font, "Petits max. par portée", naissanceMaxC, 1, 10, c, nullptr, ""));
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionC, 0, 50, c), &estCeQueTempsAvantReproductionC);
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionC, 0, 50, c), &reproductionEnFonctionDeLaSatieteC);
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Mort de faim après", tempsMortDeFaimC, 1, 50, c), &meurtDeFaimC);
@@ -633,6 +639,12 @@ void CInterface::animer(float dt)
 	for (auto* groupe : { &general, &proies, &predateurs, &herbe })
 		for (auto& w : *groupe)
 			w->animer(dt);
+
+	// le nombre max de petits ne peut pas être plus petit que le min
+	if (naissanceMaxH < naissanceMinH)
+		naissanceMaxH = naissanceMinH;
+	if (naissanceMaxC < naissanceMinC)
+		naissanceMaxC = naissanceMinC;
 }
 
 void CInterface::dessiner(sf::RenderTarget& cible, sf::Vector2f souris, unsigned int nbProies, unsigned int nbPredateurs, unsigned int jour) const

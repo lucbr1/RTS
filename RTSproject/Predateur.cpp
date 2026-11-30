@@ -1,7 +1,7 @@
 #include "Predateur.hpp"
 #include "fonctions.hpp"
 
-CPredateur::CPredateur(int x, int y, unsigned int age) : CEntite(x, y, age, tempsMortDeFaimC)
+CPredateur::CPredateur(int x, int y, unsigned int age) : CEntite(x, y, age, randomizer(tempsMortDeFaimC/2, tempsMortDeFaimC))
 {
 }
 
