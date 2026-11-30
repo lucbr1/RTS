@@ -19,13 +19,14 @@
 
 ---
 
-## 2. Diagramme de phases en « escargot » (spirale) – à retester
-L'ancien test (~1000 simulations, aucune spirale, au mieux un tour) date d'**avant** l'herbe, la reproduction selon la satiété et la mort de Gompertz ➜ il n'est plus valable.
-- avec les valeurs par défaut actuelles, les proies explosent (~19 000 au jour 320) : « Mort de faim » des proies est sur off, donc l'herbe limite leurs naissances mais ne les fait jamais mourir
-- causes observées à l'époque, à vérifier :
-  - reproduction **par rencontre** ➜ une population devenue petite ne retrouve plus de partenaire et s'éteint au lieu de remonter
-  - tous les loups naissent avec la même satiété ➜ ils ont faim en même temps et meurent par vagues
-- la reproduction selon la satiété (maintenant codée) était justement le lien manquant « plus de proies ➜ plus de louveteaux »
+## 2. Diagramme de phases en « escargot » (spirale) – pas encore trouvé
+Recherche réduite (~350 réglages au hasard, 1000 jours, cases de 20 à 50 px, jusqu'à 3000 proies) avec le code actuel :
+- **pas de spirale nette**
+- meilleure découverte : **coexistence stable sur 1000 jours** (la trajectoire se pose vers 3200 proies / 180 loups et tremble autour)
+  - cases 20 px — proies 2000, repro 50 %, délai 10 j, satiété > 2, mort de faim 20 j, vieillesse off
+  - prédateurs 200, repro 20 %, délai 20 j, satiété > 20, mort de faim 30 j, vieillesse off, combats 20 %
+  - herbe 1 par case, repousse 10 j
+- piste : une spirale amortie devrait apparaître en partant **loin** de ce point d'équilibre (ex. peu de loups au départ) ➜ à tester
 
 ---
 
@@ -38,4 +39,4 @@ L'ancien test (~1000 simulations, aucune spirale, au mieux un tour) date d'**ava
 
 ## 4. Ordre conseillé
 1. Combat **ou** reproduction (3.6 (3))
-2. Retester les réglages pour l'escargot
+2. Escargot : partir loin de l'équilibre trouvé (§2)

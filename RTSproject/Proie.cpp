@@ -1,7 +1,8 @@
 #include "Proie.hpp"
 #include "fonctions.hpp"
 
-CProie::CProie(int x, int y, unsigned int age) : CEntite(x, y, age), satiete(tempsMortDeFaimH)
+
+CProie::CProie(int x, int y, unsigned int age) : CEntite(x, y, age, tempsMortDeFaimH)
 {
 }
 

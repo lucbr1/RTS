@@ -2,8 +2,8 @@
 #include "fonctions.hpp"
 #include <iostream>
 
-CEntite::CEntite(int x, int y, unsigned int age)
-	: position(static_cast<float>(x * cellSize), static_cast<float>(y * cellSize)), age(age)
+CEntite::CEntite(int x, int y, unsigned int age, unsigned int satiete)
+	: position(static_cast<float>(x * cellSize), static_cast<float>(y * cellSize)), age(age), satiete(satiete)
 {
 	sexe = (randomizer(0, 1) == 0) ? Sexe::Male : Sexe::Femelle;
 }

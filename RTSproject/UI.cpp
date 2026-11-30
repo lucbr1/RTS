@@ -384,7 +384,7 @@ CInterface::CInterface(const sf::Font& font)
 
 	// --- proies
 	const sf::Color p = Theme::proie;
-	ajouter(proies, std::make_unique<CCurseur>(font, "Population initiale", popInitialeH, 0, 1000, p, nullptr, "", 10, true), &spawnH);
+	ajouter(proies, std::make_unique<CCurseur>(font, "Population initiale", popInitialeH, 0, 3000, p, nullptr, "", 10, true), &spawnH);
 	ajouter(proies, std::make_unique<CCurseur>(font, "Taux de reproduction", tauxReproductionH, p));
 	ajouter(proies, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionH, 0, 50, p), &estCeQueTempsAvantReproductionH);
 	ajouter(proies, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionH, 0, 50, p), &reproductionEnFonctionDeLaSatieteH);
@@ -393,7 +393,7 @@ CInterface::CInterface(const sf::Font& font)
 
 	// --- prédateurs
 	const sf::Color c = Theme::predateur;
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Population initiale", popInitialeC, 0, 1000, c, nullptr, "", 10, true), &spawnC);
+	ajouter(predateurs, std::make_unique<CCurseur>(font, "Population initiale", popInitialeC, 0, 3000, c, nullptr, "", 10, true), &spawnC);
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Taux de reproduction", tauxReproductionC, c));
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionC, 0, 50, c), &estCeQueTempsAvantReproductionC);
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionC, 0, 50, c), &reproductionEnFonctionDeLaSatieteC);
