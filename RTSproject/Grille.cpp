@@ -359,6 +359,13 @@ void CGrille::deplacement()
 	for (auto proie : proies)
 	{
 		proie->seDeplacer();
+		// mort pendant seDeplacer (faim ou vieillesse) : supprimé tout de suite
+		if (!proie->estVivant())
+		{
+			ajouterAnimation(proie->getCauseMort() == CauseMort::Faim ? MortDeFaimProie : MortNaturelleProie, proie->getPosition());
+			delete proie;
+			continue;
+		}
 		auto& celluleproie = cellule(proie); // & : sinon on modifie une copie de la cellule
 		celluleproie.proies.push_back(proie);
 		if (celluleproie.quantiteHerbe > 0)
@@ -373,31 +380,14 @@ void CGrille::deplacement()
 	for (auto predateur : predateurs)
 	{
 		predateur->seDeplacer();
+		if (!predateur->estVivant())
+		{
+			ajouterAnimation(predateur->getCauseMort() == CauseMort::Faim ? MortDeFaimPredateur : MortNaturellePredateur, predateur->getPosition());
+			delete predateur;
+			continue;
+		}
 		cellule(predateur).predateurs.push_back(predateur);
 	}
-}
-
-void CGrille::retirerMorts(CCellule& cellule)
-{
-	auto& proies = cellule.proies;
-	proies.erase(std::remove_if(proies.begin(), proies.end(),
-		[this](CProie* p) {
-			if (p->estVivant())
-				return false;
-			ajouterAnimation(p->getCauseMort() == CauseMort::Faim ? MortDeFaimProie : MortNaturelleProie, p->getPosition());
-			delete p;
-			return true;
-		}), proies.end());
-
-	auto& predateurs = cellule.predateurs;
-	predateurs.erase(std::remove_if(predateurs.begin(), predateurs.end(),
-		[this](CPredateur* p) {
-			if (p->estVivant())
-				return false;
-			ajouterAnimation(p->getCauseMort() == CauseMort::Faim ? MortDeFaimPredateur : MortNaturellePredateur, p->getPosition());
-			delete p;
-			return true;
-		}), predateurs.end());
 }
 
 // chaque paire de proies en âge de se reproduire a une probabilité tauxReproductionH de donner un faon
@@ -440,10 +430,7 @@ void CGrille::reproductionProies()
 
 void CGrille::gameLoopProie()
 {
-	deplacement();
-	for (auto& ligne : grille)
-		for (auto& cellule : ligne)
-			retirerMorts(cellule);
+	deplacement(); // les morts sont supprimés pendant le déplacement
 	reproductionProies();
 }
 
@@ -454,10 +441,7 @@ void CGrille::gameLoopPredateur()
 	for (auto& ligne : grille)
 	{
 		for (auto& cellule : ligne)
-		{
-			retirerMorts(cellule);
 			combatPredateurs(cellule);
-		}
 	}
 }
 
@@ -549,7 +533,6 @@ void CGrille::gameLoopProiePredateur()
 		for (size_t x = 0; x < grille[y].size(); ++x)
 		{
 			auto& cellule = grille[y][x];
-			retirerMorts(cellule);
 			combatEtReproductionPredateurs(cellule, static_cast<int>(x), static_cast<int>(y));
 			predation(cellule);
 		}

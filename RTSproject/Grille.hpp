@@ -24,7 +24,6 @@ class CGrille {
 	void vider();
 	void construireGrille();
 	void deplacement();
-	void retirerMorts(CCellule& cellule);
 	void combatPredateurs(CCellule& cellule);
 	void combatEtReproductionPredateurs(CCellule& cellule, int x, int y);
 	void naissancePredateur(CCellule& cellule, CPredateur* male, CPredateur* femelle, int x, int y);

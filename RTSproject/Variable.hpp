@@ -7,7 +7,7 @@ inline unsigned int windowHeight = 900;
 inline unsigned int placeBoutton = 150; // largeur de la barre latérale
 
 //Grille
-inline unsigned int cellSize = 25; // taille d'une case en pixels (modifiable dans le menu)
+inline unsigned int cellSize = 20; // taille d'une case en pixels (modifiable dans le menu)
 inline bool afficherGrille = true;
 inline sf::Color gridColor = sf::Color(255, 255, 255);
 
@@ -16,50 +16,50 @@ inline sf::Color gridColor = sf::Color(255, 255, 255);
 
 //Proies
 inline bool spawnH = true;
-inline unsigned int popInitialeH = 800;
-inline double tauxReproductionH = 0.75;
+inline unsigned int popInitialeH = 2000;
+inline double tauxReproductionH = 0.5;
 inline unsigned int ageMinReproductionH = 30;
-inline bool mortNaturelleH = true; // mort de vieillesse (loi de Gompertz, voir isDead)
+inline bool mortNaturelleH = false; // mort de vieillesse (loi de Gompertz, voir isDead)
 inline bool estCeQueTempsAvantReproductionH = true;
 inline unsigned int tempsAvantReproductionH = 10;
-inline bool meurtDeFaimH = false;
-inline unsigned int tempsMortDeFaimH = 10; // jours sans manger avant de mourir
+inline bool meurtDeFaimH = true;
+inline unsigned int tempsMortDeFaimH = 20; // jours sans manger avant de mourir
 inline bool reproductionEnFonctionDeLaSatieteH = true; // les proies se reproduisent en fonction de leur satiété
-inline double seuilSatieteReproductionH = 5; // seuil de satiété pour la reproduction (0 à satiete)
+inline double seuilSatieteReproductionH = 2; // seuil de satiété pour la reproduction (0 à satiete)
 inline double mortaliteInitialeH = 0.0005; // probabilité qu'une proie meure dès le début de la simulation (0 à 1)
 inline double coefficientRisqueMortH = 0.00082; // coefficient de risque de mortalité (0 à 1) naturelle (vieillesse)
 
 inline unsigned int naissanceMinH = 1; // nombre minimum de faons par naissance
-inline unsigned int naissanceMaxH = 3; // nombre maximum de faons par naissance
+inline unsigned int naissanceMaxH = 1; // nombre maximum de faons par naissance
 
 //Prédateurs
 inline bool spawnC = true;
-inline unsigned int popInitialeC = 100;
-inline double tauxReproductionC = 0.30;
+inline unsigned int popInitialeC = 200;
+inline double tauxReproductionC = 0.20;
 inline unsigned int ageMinReproductionC = 30;
 inline bool mortNaturelleC = false; // mort de vieillesse (loi de Gompertz, voir isDead)
 inline bool estCeQueTempsAvantReproductionC = false;
-inline unsigned int tempsAvantReproductionC = 10; // jours
+inline unsigned int tempsAvantReproductionC = 20; // jours
 inline bool meurtDeFaimC = true;
-inline unsigned int tempsMortDeFaimC = 40; // jours sans manger avant de mourir
+inline unsigned int tempsMortDeFaimC = 30; // jours sans manger avant de mourir
 inline bool seBatteC = false;
 inline double probaCombat = 0.2; // probabilité qu'un mâle meure au combat (quand il y a plusieurs mâles dans la cellule)
 inline bool reproductionEnFonctionDeLaSatieteC = true; // les predateurs se reproduisent en fonction de leur satiété
-inline double seuilSatieteReproductionC = 5; // seuil de satiété pour la reproduction (0 à satiete)
+inline double seuilSatieteReproductionC = 20; // seuil de satiété pour la reproduction (0 à satiete)
 inline double mortaliteInitialeC = 0.0003; // probabilité qu'un prédateur meure dès le début de la simulation (0 à 1)
 inline double coefficientRisqueMortC = 0.00118; // coefficient de risque de mortalité (0 à 1) naturelle (vieillesse)
 
 inline unsigned int naissanceMinC = 1; // nombre minimum de louveteaux par naissance
-inline unsigned int naissanceMaxC = 4; // nombre maximum de louveteaux par naissance
+inline unsigned int naissanceMaxC = 1; // nombre maximum de louveteaux par naissance
 
 //Cellules
-inline unsigned int quantiteMaxHerbe = 2; // quantité maximale d'herbe dans une cellule
-inline unsigned int tempsAvantReapparitionHerbe = 5; // jours avant que l'herbe ne repousse
+inline unsigned int quantiteMaxHerbe = 1; // quantité maximale d'herbe dans une cellule
+inline unsigned int tempsAvantReapparitionHerbe = 10; // jours avant que l'herbe ne repousse
 
 //Animations
 inline float dureeAnimation = 1.5f; // secondes
 inline float tailleAnimation = 40.f; // taille minimale en pixels (les cellules peuvent être petites)
-inline bool playAnimations = true;
+inline bool playAnimations = false;
 
 enum TypeAnimation
 {

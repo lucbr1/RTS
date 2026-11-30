@@ -31,8 +31,10 @@ void CEntite::seDeplacer()
 	const int nbColonnes = windowWidth / cellSize;
 	const int nbLignes = windowHeight / cellSize;
 
-	int x = static_cast<int>(position.x / cellSize) + randomizer(-1, 1);
-	int y = static_cast<int>(position.y / cellSize) + randomizer(-1, 1);
+	// un seul tirage parmi les 9 cases possibles (0 à 8) au lieu de deux tirages
+	int direction = randomizer(0, 8);
+	int x = static_cast<int>(position.x / cellSize) + direction % 3 - 1;
+	int y = static_cast<int>(position.y / cellSize) + direction / 3 - 1;
 
 	x = (x + nbColonnes) % nbColonnes;
 	y = (y + nbLignes) % nbLignes;
