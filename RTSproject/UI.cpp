@@ -426,6 +426,9 @@ void CInterface::calculerDisposition()
 	for (int i = 0; i < 4; ++i)
 		boutonsGraphiques[i] = sf::FloatRect({ windowWidth + 12.f, 384.f + i * 48.f }, { placeBoutton - 24.f, 40.f });
 
+	// zone de texte "jours par Espace", sous les boutons des graphiques
+	champJours = sf::FloatRect({ windowWidth + 12.f, 624.f }, { placeBoutton - 24.f, 40.f });
+
 	// fenêtre des graphiques, centrée sur la zone de simulation
 	const sf::Vector2f tailleGraphique(std::min(1100.f, windowWidth - 80.f), std::min(640.f, windowHeight - 80.f));
 	panneauGraphique = sf::FloatRect({ std::round((windowWidth - tailleGraphique.x) / 2.f), std::round((windowHeight - tailleGraphique.y) / 2.f) }, tailleGraphique);
@@ -489,10 +492,42 @@ void CInterface::calculerDisposition()
 	boutonExporter = sf::FloatRect({ boutonFermerGraphique.position.x - 12.f - 150.f, boutonFermerGraphique.position.y }, { 150.f, 32.f });
 }
 
+// valide la saisie : un champ vide ou 0 redevient 1 jour
+void CInterface::terminerSaisieJours()
+{
+	saisieJours = false;
+	if (texteJours.empty() || std::stoul(texteJours) == 0)
+		t = 1;
+	else
+		t = std::stoul(texteJours);
+}
+
 bool CInterface::gererEvenement(const sf::Event& event, const sf::RenderWindow& window)
 {
+	// saisie dans la zone de texte : on n'accepte que les chiffres (6 au maximum)
+	if (const auto* texte = event.getIf<sf::Event::TextEntered>())
+	{
+		if (saisieJours && texte->unicode >= '0' && texte->unicode <= '9' && texteJours.size() < 6)
+		{
+			if (texteJours == "0")
+				texteJours.clear(); // pas de 0 devant le nombre
+			texteJours += static_cast<char>(texte->unicode);
+		}
+		return false;
+	}
+
 	if (const auto* touche = event.getIf<sf::Event::KeyPressed>())
 	{
+		// pendant la saisie, les raccourcis (M, A, G...) sont désactivés
+		if (saisieJours)
+		{
+			if (touche->code == sf::Keyboard::Key::Backspace && !texteJours.empty())
+				texteJours.pop_back();
+			else if (touche->code == sf::Keyboard::Key::Enter || touche->code == sf::Keyboard::Key::Escape)
+				terminerSaisieJours();
+			return false;
+		}
+
 		if (touche->code == sf::Keyboard::Key::Escape)
 		{
 			if (ouvert)
@@ -539,6 +574,16 @@ bool CInterface::gererEvenement(const sf::Event& event, const sf::RenderWindow& 
 		return false;
 
 	sf::Vector2f souris = window.mapPixelToCoords(clicSouris->position);
+
+	// clic dans la zone de texte : début de la saisie ; clic ailleurs : fin de la saisie
+	if (champJours.contains(souris))
+	{
+		saisieJours = true;
+		texteJours = std::to_string(t);
+		return false;
+	}
+	if (saisieJours)
+		terminerSaisieJours();
 
 	if (boutonMenu.contains(souris))
 	{
@@ -750,8 +795,27 @@ void CInterface::dessinerBarreLaterale(sf::RenderTarget& cible, sf::Vector2f sou
 		cible.draw(creerTexte(font, utf8(boutons[i].nom), 15, Theme::texte, { zone.position.x + 36.f, centreBouton }, actif));
 	}
 
+	// zone de texte "jours par Espace"
+	cible.draw(creerTexte(font, utf8("JOURS PAR ESPACE"), 12, Theme::texteDiscret, { x + 14.f, champJours.position.y - 18.f }, true));
+	if (saisieJours)
+	{
+		// contour bleu quand la zone est sélectionnée
+		sf::ConvexShape contour = rectangleArrondi(champJours.size + sf::Vector2f(4.f, 4.f), 12.f, Theme::general);
+		contour.setPosition(champJours.position - sf::Vector2f(2.f, 2.f));
+		cible.draw(contour);
+	}
+	sf::ConvexShape fondChamp = rectangleArrondi(champJours.size, 10.f, (saisieJours || champJours.contains(souris)) ? Theme::survol : Theme::carte);
+	fondChamp.setPosition(champJours.position);
+	cible.draw(fondChamp);
+
+	// pendant la saisie : le texte tapé suivi d'un curseur ; sinon : la valeur avec un espace tous les 3 chiffres (10 000)
+	std::string valeur = saisieJours ? texteJours + "|" : std::to_string(t);
+	if (!saisieJours)
+		for (int i = static_cast<int>(valeur.size()) - 3; i > 0; i -= 3)
+			valeur.insert(static_cast<size_t>(i), " ");
+	cible.draw(creerTexte(font, utf8(valeur), 18, Theme::texte, { champJours.position.x + 14.f, champJours.position.y + champJours.size.y / 2.f }, true));
 	// aide en bas
-	cible.draw(creerTexte(font, utf8("Espace : jour suivant"), 12, Theme::texteDiscret, { x + 14.f, windowHeight - 84.f }));
+	cible.draw(creerTexte(font, utf8("Espace : avancer"), 12, Theme::texteDiscret, { x + 14.f, windowHeight - 84.f }));
 	cible.draw(creerTexte(font, utf8(afficherGrille ? "G : grille (on)" : "G : grille (off)"), 12, Theme::texteDiscret, { x + 14.f, windowHeight - 64.f }));
 	cible.draw(creerTexte(font, utf8(playAnimations ? "A : animations (on)" : "A : animations (off)"), 12, Theme::texteDiscret, { x + 14.f, windowHeight - 44.f }));
 	cible.draw(creerTexte(font, utf8("M : menu"), 12, Theme::texteDiscret, { x + 14.f, windowHeight - 24.f }));

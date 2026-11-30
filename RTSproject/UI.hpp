@@ -138,6 +138,11 @@ class CInterface
 	sf::FloatRect panneauGraphique;
 	sf::FloatRect boutonFermerGraphique;
 	sf::FloatRect boutonExporter;
+
+	// zone de texte "jours par Espace" (barre latérale) : n'accepte que des chiffres
+	sf::FloatRect champJours;
+	bool saisieJours = false;  // la zone de texte est sélectionnée
+	std::string texteJours;    // ce qui est tapé pendant la saisie
 	std::string messageExport;   // affiché quelques secondes après un export
 	sf::Clock horlogeExport;
 	CGraphique courbeProies;
@@ -151,6 +156,7 @@ class CInterface
 
 	void calculerDisposition();
 	void exporterGraphique(); // exporte le graphique affiché dans un fichier .csv
+	void terminerSaisieJours();
 	void dessinerBarreLaterale(sf::RenderTarget& cible, sf::Vector2f souris, unsigned int nbProies, unsigned int nbPredateurs, unsigned int jour) const;
 	void dessinerMenu(sf::RenderTarget& cible, sf::Vector2f souris) const;
 	void dessinerColonne(sf::RenderTarget& cible, sf::Vector2f souris, const ListeWidgets& lignes, const std::string& titre, sf::Color accent, sf::FloatRect zone) const;
@@ -160,6 +166,7 @@ public:
 	CInterface(const sf::Font& font);
 
 	bool estOuvert() const { return ouvert; }
+	bool saisieEnCours() const { return saisieJours; } // pendant la saisie, Espace n'avance pas la simulation
 	void basculer();
 
 	// ajoute l'état du jour aux graphiques

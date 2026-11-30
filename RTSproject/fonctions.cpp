@@ -1,5 +1,6 @@
 #include "fonctions.hpp"
 #include <random>
+#include <cmath>
 
 
 static std::mt19937& global_rng() {

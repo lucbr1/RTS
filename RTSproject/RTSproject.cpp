@@ -53,7 +53,7 @@ int main()
 
 			if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>())
 			{
-				if (keyPressed->code == sf::Keyboard::Key::Space && !ui.estOuvert())
+				if (keyPressed->code == sf::Keyboard::Key::Space && !ui.estOuvert() && !ui.saisieEnCours())
 				{
 					for (size_t i = 0; i < t; ++i)
 					{
