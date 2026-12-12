@@ -17,7 +17,7 @@
 
 ## 2. Diagramme de phases en « escargot » (spirale) – ⚠️ à réajuster
 > Réglages trouvés **avant** l'ajout du sexe chez les proies. Retestés avec le code actuel (6 × 2000 jours) : les deux espèces survivent toujours (~3650 proies / ~355 loups), cycles d'environ 175 jours dans 4 essais sur 6, mais **moins nets** qu'avec l'ancien code.
-> Depuis les duels, « Combats 20 % » veut dire « 20 % de chances que deux mâles s'affrontent » (avant : 20 % de mort par mâle) ; les deux espèces survivent toujours (3 × 2000 jours, ~3600 proies / ~340 loups).
+> Depuis les duels, « Combats 20 % » veut dire « 20 % de chances que deux mâles s'affrontent » (avant : 20 % de mort par mâle) ; avec ces réglages, les loups s'éteignent parfois (6 simulations sur 60 en 1000 jours).
 > À faire : rechercher de nouveaux réglages.
 
 Recherche : 2500 réglages au hasard puis 600 variantes des meilleurs (chacune répétée 3 fois), 2000 jours.

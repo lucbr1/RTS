@@ -25,6 +25,8 @@ add_executable(RTS
     Graphique.hpp
 )
 
+set_property(TARGET RTS PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+
 # lecture des fichiers sources en UTF-8 (accents)
 if(MSVC)
     target_compile_options(RTS PRIVATE /utf-8)

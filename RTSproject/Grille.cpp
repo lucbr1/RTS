@@ -391,25 +391,24 @@ void CGrille::deplacement()
 }
 
 // dans chaque cellule, chaque mâle apte à se reproduire est associé à une femelle apte
-void CGrille::reproductionProies()
+void CGrille::reproductionProies(CCellule& cellule, int x, int y)
 {
-	for (size_t y = 0; y < grille.size(); ++y)
-	{
-		for (size_t x = 0; x < grille[y].size(); ++x)
-		{
-			auto& cellule = grille[y][x];
+	if (cellule.proies.size() < 2)
+		return;
 
-			std::vector<CProie*> males;
-			std::vector<CProie*> femelles;
-			for (auto proie : cellule.proies)
-				if (proie->peutSeReproduire())
-					(proie->getSexe() == Sexe::Male ? males : femelles).push_back(proie);
+	static std::vector<CProie*> males;
+	static std::vector<CProie*> femelles;
 
-			size_t nbCouples = std::min(males.size(), femelles.size());
-			for (size_t i = 0; i < nbCouples; ++i)
-				naissanceProie(cellule, males[i], femelles[i], static_cast<int>(x), static_cast<int>(y));
-		}
-	}
+	for (auto proie : cellule.proies)
+		if (proie->peutSeReproduire())
+			(proie->getSexe() == Sexe::Male ? males : femelles).push_back(proie);
+
+	size_t nbCouples = std::min(males.size(), femelles.size());
+	for (size_t i = 0; i < nbCouples; ++i)
+		naissanceProie(cellule, males[i], femelles[i], x, y);
+	males.clear();
+	femelles.clear();
+
 }
 
 // le couple (déjà apte) a une probabilité tauxReproductionH de donner une portée
@@ -435,7 +434,13 @@ void CGrille::naissanceProie(CCellule& cellule, CProie* male, CProie* femelle, i
 void CGrille::gameLoopProie()
 {
 	deplacement(); // les morts sont supprimés pendant le déplacement
-	reproductionProies();
+	for (int y = 0; y < grille.size(); ++y)
+	{
+		for (int x = 0; x < grille[y].size(); ++x)
+		{
+			reproductionProies(grille[y][x], x, y);
+		}
+	}
 }
 
 // prédateurs seuls
@@ -456,7 +461,7 @@ void CGrille::combatPredateurs(CCellule& cellule)
 	if (!seBatteC)
 		return;
 
-	std::vector<CPredateur*> males;
+	static std::vector<CPredateur*> males;
 	for (auto predateur : cellule.predateurs)
 		if (predateur->getSexe() == Sexe::Male)
 			males.push_back(predateur);
@@ -490,16 +495,19 @@ void CGrille::combatPredateurs(CCellule& cellule)
 			delete predateur;
 	}
 	cellule.predateurs = vivants;
+	males.clear();
 }
 
 // des duels de mâles ont lieu (si seBatteC), puis chaque mâle encore apte à se reproduire
 // est associé à une femelle apte et le couple peut se reproduire
 void CGrille::combatEtReproductionPredateurs(CCellule& cellule, int x, int y)
 {
+	if (cellule.predateurs.size() < 2)
+		return;
 	combatPredateurs(cellule);
 
-	std::vector<CPredateur*> males;
-	std::vector<CPredateur*> femelles;
+	static std::vector<CPredateur*> males;
+	static std::vector<CPredateur*> femelles;
 	for (auto predateur : cellule.predateurs)
 		if (predateur->peutSeReproduire())
 			(predateur->getSexe() == Sexe::Male ? males : femelles).push_back(predateur);
@@ -507,6 +515,8 @@ void CGrille::combatEtReproductionPredateurs(CCellule& cellule, int x, int y)
 	size_t nbCouples = std::min(males.size(), femelles.size());
 	for (size_t i = 0; i < nbCouples; ++i)
 		naissancePredateur(cellule, males[i], femelles[i], x, y);
+	males.clear();
+	femelles.clear();
 }
 
 // le couple (déjà apte) a une probabilité tauxReproductionC de donner une portée
@@ -552,16 +562,17 @@ void CGrille::predation(CCellule& cellule)
 void CGrille::gameLoopProiePredateur()
 {
 	deplacement();
-	for (size_t y = 0; y < grille.size(); ++y)
+	for (int y = 0; y < grille.size(); ++y)
 	{
-		for (size_t x = 0; x < grille[y].size(); ++x)
+		for (int x = 0; x < grille[y].size(); ++x)
 		{
 			auto& cellule = grille[y][x];
-			combatEtReproductionPredateurs(cellule, static_cast<int>(x), static_cast<int>(y));
+			combatEtReproductionPredateurs(cellule, x, y);
 			predation(cellule);
+			reproductionProies(cellule, x, y);
 		}
 	}
-	reproductionProies();
+	
 }
 
 void CGrille::mettreAJourHerbe()

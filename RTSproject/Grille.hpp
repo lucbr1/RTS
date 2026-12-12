@@ -29,7 +29,7 @@ class CGrille {
 	void naissancePredateur(CCellule& cellule, CPredateur* male, CPredateur* femelle, int x, int y);
 	void naissanceProie(CCellule& cellule, CProie* male, CProie* femelle, int x, int y);
 	void predation(CCellule& cellule);
-	void reproductionProies();
+	void reproductionProies(CCellule& cellule, int x, int y);
 	void compterPopulations();
 	void mettreAJourHerbe();
 
