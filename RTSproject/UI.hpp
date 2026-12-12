@@ -114,7 +114,7 @@ public:
 	// ajoute un interrupteur sur la ligne du libellé ; le curseur n'est actif que s'il est allumé
 	CCurseur& avecInterrupteur(bool& valeur);
 
-	float hauteur() const override { return 52.f; } // un peu serré pour que le menu tienne dans la fenêtre
+	float hauteur() const override { return 56.f; }
 	bool appuyer(sf::Vector2f souris) override;
 	bool glisser(sf::Vector2f souris) override;
 	bool relacher() override;
@@ -151,6 +151,23 @@ public:
 
 using ListeWidgets = std::vector<std::unique_ptr<CWidget>>;
 
+// Carte du menu : un titre et deux colonnes de réglages, chacune avec un sous-titre éventuel.
+// Sa hauteur s'adapte au nombre de réglages
+struct CCarte
+{
+	std::string titre;
+	sf::Color accent;
+	std::string titreGauche; // vide : pas de sous-titre
+	std::string titreDroite;
+	ListeWidgets gauche;
+	ListeWidgets droite;
+	sf::FloatRect zone;
+
+	float debutWidgets() const; // distance entre le haut de la carte et les réglages
+	float hauteur() const;
+	void placer(sf::FloatRect nouvelleZone); // place la carte et ses réglages
+};
+
 // Barre latérale (bouton menu, statistiques, boutons des graphiques), menu des paramètres et graphiques
 class CInterface
 {
@@ -163,10 +180,6 @@ class CInterface
 	sf::FloatRect boutonMenu;
 	sf::FloatRect boutonFermer;
 	sf::FloatRect panneau;
-	sf::FloatRect zoneProies;
-	sf::FloatRect zonePredateurs;
-	sf::FloatRect zoneHerbe;
-	float ySeparateur = 0.f;
 
 	sf::FloatRect boutonsGraphiques[4];
 	sf::FloatRect panneauGraphique;
@@ -183,10 +196,12 @@ class CInterface
 	CGraphique courbePredateurs;
 	CGraphique phases;
 
-	ListeWidgets general;
-	ListeWidgets proies;
-	ListeWidgets predateurs;
-	ListeWidgets herbe;
+	// cartes du menu
+	CCarte general{ "Général", Theme::general };
+	CCarte herbe{ "Herbe", Theme::herbe };
+	CCarte proies{ "Proies", Theme::proie, "POPULATION ET SURVIE", "REPRODUCTION" };
+	CCarte predateurs{ "Prédateurs", Theme::predateur, "POPULATION ET SURVIE", "REPRODUCTION" };
+	std::vector<CWidget*> widgets; // tous les réglages des cartes (rempli à la fin du constructeur)
 
 	void calculerDisposition();
 	void exporterGraphique(); // exporte le graphique affiché dans un fichier .csv
@@ -194,7 +209,7 @@ class CInterface
 	CWidget* widgetEnSaisie() const; // zone de texte du menu sélectionnée (nullptr si aucune)
 	void dessinerBarreLaterale(sf::RenderTarget& cible, sf::Vector2f souris, unsigned int nbProies, unsigned int nbPredateurs, unsigned int jour) const;
 	void dessinerMenu(sf::RenderTarget& cible, sf::Vector2f souris) const;
-	void dessinerColonne(sf::RenderTarget& cible, sf::Vector2f souris, const ListeWidgets& lignes, const std::string& titre, sf::Color accent, sf::FloatRect zone) const;
+	void dessinerCarte(sf::RenderTarget& cible, sf::Vector2f souris, const CCarte& carte) const;
 	void dessinerGraphique(sf::RenderTarget& cible, sf::Vector2f souris) const;
 
 public:

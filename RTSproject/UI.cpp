@@ -265,7 +265,7 @@ void CCurseur::ecrire(unsigned int v)
 
 sf::FloatRect CCurseur::piste() const
 {
-	return sf::FloatRect({ zone.position.x + 14.f, zone.position.y + 40.f }, { zone.size.x - 28.f, 4.f });
+	return sf::FloatRect({ zone.position.x + 14.f, zone.position.y + 42.f }, { zone.size.x - 28.f, 4.f });
 }
 
 // moitié haute de la ligne (libellé + interrupteur)
@@ -464,11 +464,12 @@ void CChampTexte::dessiner(sf::RenderTarget& cible, sf::Vector2f souris) const
 
 namespace
 {
-	const float largeurPanneau = 1090.f; // 3 colonnes : proies, prédateurs, herbe
+	const float largeurPanneau = 1400.f; // 2 cartes côte à côte
 	const float padding = 28.f;
-	const float gouttiere = 20.f;
-	const float enteteColonne = 52.f;
-	const float basColonne = 8.f;
+	const float gouttiere = 20.f;        // espace entre deux cartes
+	const float enteteCarte = 52.f;      // titre de la carte
+	const float hauteurSousTitre = 26.f;
+	const float basCarte = 12.f;
 }
 
 CInterface::CInterface(const sf::Font& font)
@@ -477,11 +478,6 @@ CInterface::CInterface(const sf::Font& font)
 	courbePredateurs(Theme::predateur, "Jours", "Population"),
 	phases(Theme::general, "Proies", "Prédateurs")
 {
-	// --- général
-	general.push_back(std::make_unique<CInterrupteur>(font, "Animations", playAnimations, Theme::general));
-	general.push_back(std::make_unique<CInterrupteur>(font, "Grille", afficherGrille, Theme::general));
-	general.push_back(std::make_unique<CCurseur>(font, "Taille des cases", cellSize, 10, 50, Theme::general, nullptr, " px", 5, true));
-
 	// chaque ligne : libellé + valeur, interrupteur éventuel à droite, curseur en dessous
 	auto ajouter = [](ListeWidgets& liste, std::unique_ptr<CCurseur> curseur, bool* interrupteur = nullptr)
 	{
@@ -490,39 +486,58 @@ CInterface::CInterface(const sf::Font& font)
 		liste.push_back(std::move(curseur));
 	};
 
-	// --- proies
-	const sf::Color p = Theme::proie;
-	proies.push_back(std::make_unique<CChampTexte>(font, "Population initiale", popInitialeH, spawnH, p, true));
-	ajouter(proies, std::make_unique<CCurseur>(font, "Taux de reproduction", tauxReproductionH, p));
-	ajouter(proies, std::make_unique<CCurseur>(font, "Âge min. reproduction", ageMinReproductionH, 0, 120, p));
-	ajouter(proies, std::make_unique<CCurseur>(font, "Petits min. par portée", naissanceMinH, 1, 10, p, nullptr, ""));
-	ajouter(proies, std::make_unique<CCurseur>(font, "Petits max. par portée", naissanceMaxH, 1, 10, p, nullptr, ""));
-	ajouter(proies, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionH, 0, 50, p), &estCeQueTempsAvantReproductionH);
-	ajouter(proies, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionH, 0, 50, p), &reproductionEnFonctionDeLaSatieteH);
-	ajouter(proies, std::make_unique<CCurseur>(font, "Mort de faim après", tempsMortDeFaimH, 1, 50, p), &meurtDeFaimH);
-	proies.push_back(std::make_unique<CInterrupteur>(font, "Mort de vieillesse", mortNaturelleH, p));
-
-	// --- prédateurs
-	const sf::Color c = Theme::predateur;
-	predateurs.push_back(std::make_unique<CChampTexte>(font, "Population initiale", popInitialeC, spawnC, c, true));
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Taux de reproduction", tauxReproductionC, c));
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Âge min. reproduction", ageMinReproductionC, 0, 120, c));
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Petits min. par portée", naissanceMinC, 1, 10, c, nullptr, ""));
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Petits max. par portée", naissanceMaxC, 1, 10, c, nullptr, ""));
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionC, 0, 50, c), &estCeQueTempsAvantReproductionC);
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionC, 0, 50, c), &reproductionEnFonctionDeLaSatieteC);
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Mort de faim après", tempsMortDeFaimC, 1, 50, c), &meurtDeFaimC);
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Réussite de la chasse", probaChasseReussite, c));
-	predateurs.push_back(std::make_unique<CInterrupteur>(font, "Mort de vieillesse", mortNaturelleC, c));
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Proba. de combat", probaCombat, c), &seBatteC);
+	// --- général
+	const sf::Color g = Theme::general;
+	general.gauche.push_back(std::make_unique<CInterrupteur>(font, "Animations", playAnimations, g));
+	general.gauche.push_back(std::make_unique<CInterrupteur>(font, "Grille", afficherGrille, g));
+	ajouter(general.droite, std::make_unique<CCurseur>(font, "Taille des cases", cellSize, 10, 50, g, nullptr, " px", 5, true));
 
 	// --- herbe
 	const sf::Color h = Theme::herbe;
-	ajouter(herbe, std::make_unique<CCurseur>(font, "Quantité max par case", quantiteMaxHerbe, 0, 10, h, nullptr, "", 1, true));
-	ajouter(herbe, std::make_unique<CCurseur>(font, "Temps de repousse", tempsAvantReapparitionHerbe, 1, 30, h));
+	ajouter(herbe.gauche, std::make_unique<CCurseur>(font, "Quantité max par case", quantiteMaxHerbe, 0, 10, h, nullptr, "", 1, true));
+	ajouter(herbe.droite, std::make_unique<CCurseur>(font, "Temps de repousse", tempsAvantReapparitionHerbe, 1, 30, h));
+
+	// --- proies : population et survie
+	const sf::Color p = Theme::proie;
+	proies.gauche.push_back(std::make_unique<CChampTexte>(font, "Population initiale", popInitialeH, spawnH, p, true));
+	ajouter(proies.gauche, std::make_unique<CCurseur>(font, "Mort de faim après", tempsMortDeFaimH, 1, 50, p), &meurtDeFaimH);
+	proies.gauche.push_back(std::make_unique<CInterrupteur>(font, "Mort de vieillesse", mortNaturelleH, p));
+
+	// --- proies : reproduction
+	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Taux de reproduction", tauxReproductionH, p));
+	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Âge min. reproduction", ageMinReproductionH, 0, 120, p));
+	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Petits min. par portée", naissanceMinH, 1, 10, p, nullptr, ""));
+	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Petits max. par portée", naissanceMaxH, 1, 10, p, nullptr, ""));
+	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionH, 0, 50, p), &estCeQueTempsAvantReproductionH);
+	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionH, 0, 50, p), &reproductionEnFonctionDeLaSatieteH);
+
+	// --- prédateurs : population et survie
+	const sf::Color c = Theme::predateur;
+	predateurs.gauche.push_back(std::make_unique<CChampTexte>(font, "Population initiale", popInitialeC, spawnC, c, true));
+	ajouter(predateurs.gauche, std::make_unique<CCurseur>(font, "Mort de faim après", tempsMortDeFaimC, 1, 50, c), &meurtDeFaimC);
+	ajouter(predateurs.gauche, std::make_unique<CCurseur>(font, "Réussite de la chasse", probaChasseReussite, c));
+	ajouter(predateurs.gauche, std::make_unique<CCurseur>(font, "Proba. de combat", probaCombat, c), &seBatteC);
+	predateurs.gauche.push_back(std::make_unique<CInterrupteur>(font, "Mort de vieillesse", mortNaturelleC, c));
+
+	// --- prédateurs : reproduction
+	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Taux de reproduction", tauxReproductionC, c));
+	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Âge min. reproduction", ageMinReproductionC, 0, 120, c));
+	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Petits min. par portée", naissanceMinC, 1, 10, c, nullptr, ""));
+	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Petits max. par portée", naissanceMaxC, 1, 10, c, nullptr, ""));
+	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionC, 0, 50, c), &estCeQueTempsAvantReproductionC);
+	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionC, 0, 50, c), &reproductionEnFonctionDeLaSatieteC);
+
+	for (const CCarte* carte : { &general, &herbe, &proies, &predateurs })
+		for (const ListeWidgets* liste : { &carte->gauche, &carte->droite })
+			for (const auto& w : *liste)
+				widgets.push_back(w.get());
 
 	calculerDisposition();
 }
+
+// ---------------------------------------------------------------------------
+// CCarte
+// ---------------------------------------------------------------------------
 
 static float hauteurTotale(const ListeWidgets& liste)
 {
@@ -530,6 +545,35 @@ static float hauteurTotale(const ListeWidgets& liste)
 	for (const auto& w : liste)
 		h += w->hauteur();
 	return h;
+}
+
+float CCarte::debutWidgets() const
+{
+	return enteteCarte + (titreGauche.empty() && titreDroite.empty() ? 0.f : hauteurSousTitre);
+}
+
+// la colonne la plus longue décide de la hauteur
+float CCarte::hauteur() const
+{
+	return debutWidgets() + std::max(hauteurTotale(gauche), hauteurTotale(droite)) + basCarte;
+}
+
+void CCarte::placer(sf::FloatRect nouvelleZone)
+{
+	zone = nouvelleZone;
+	const float largeurColonne = zone.size.x / 2.f - 16.f;
+
+	auto placerColonne = [&](ListeWidgets& liste, float x)
+	{
+		float y = zone.position.y + debutWidgets();
+		for (auto& w : liste)
+		{
+			w->placer({ x, y }, largeurColonne);
+			y += w->hauteur();
+		}
+	};
+	placerColonne(gauche, zone.position.x + 8.f);
+	placerColonne(droite, zone.position.x + zone.size.x / 2.f + 8.f);
 }
 
 void CInterface::calculerDisposition()
@@ -549,59 +593,25 @@ void CInterface::calculerDisposition()
 	panneauGraphique = sf::FloatRect({ std::round((windowWidth - tailleGraphique.x) / 2.f), std::round((windowHeight - tailleGraphique.y) / 2.f) }, tailleGraphique);
 	boutonFermerGraphique = sf::FloatRect({ panneauGraphique.position.x + tailleGraphique.x - padding - 32.f, panneauGraphique.position.y + 22.f }, { 32.f, 32.f });
 
-	const float largeurUtile = largeurPanneau - 2.f * padding;
-	const float largeurColonne = (largeurUtile - 2.f * gouttiere) / 3.f;
-
-	// section générale : les éléments sont répartis sur 3 colonnes
-	float hauteurGeneral = 0.f;
-	for (size_t i = 0; i < general.size(); i += 3)
-	{
-		float hauteurLigne = 0.f;
-		for (size_t j = i; j < general.size() && j < i + 3; ++j)
-			hauteurLigne = std::max(hauteurLigne, general[j]->hauteur());
-		hauteurGeneral += hauteurLigne;
-	}
-
-	const float hauteurColonne = enteteColonne + std::max({ hauteurTotale(proies), hauteurTotale(predateurs), hauteurTotale(herbe) }) + basColonne;
-	const float hauteur = 106.f + hauteurGeneral + 24.f + hauteurColonne + 52.f;
+	// menu : 2 rangées de 2 cartes (général | herbe, puis proies | prédateurs)
+	const float largeurCarte = (largeurPanneau - 2.f * padding - gouttiere) / 2.f;
+	const float hauteurHaut = std::max(general.hauteur(), herbe.hauteur());
+	const float hauteurBas = std::max(proies.hauteur(), predateurs.hauteur());
+	const float hauteur = 76.f + hauteurHaut + gouttiere + hauteurBas + 52.f;
 
 	const sf::Vector2f tailleFenetre(static_cast<float>(windowWidth + placeBoutton), static_cast<float>(windowHeight));
 	panneau = sf::FloatRect({ std::round((tailleFenetre.x - largeurPanneau) / 2.f), std::round((tailleFenetre.y - hauteur) / 2.f) },
 		{ largeurPanneau, hauteur });
+	boutonFermer = sf::FloatRect({ panneau.position.x + largeurPanneau - padding - 32.f, panneau.position.y + 22.f }, { 32.f, 32.f });
 
-	const float x = panneau.position.x + padding;
-	const float y = panneau.position.y;
-
-	boutonFermer = sf::FloatRect({ panneau.position.x + largeurPanneau - padding - 32.f, y + 22.f }, { 32.f, 32.f });
-
-	// général
-	const float yGeneral = y + 106.f;
-	for (size_t i = 0; i < general.size(); ++i)
-	{
-		float xCol = x + (i % 3) * (largeurColonne + gouttiere);
-		float yLigne = yGeneral + (i / 3) * general[0]->hauteur();
-		general[i]->placer({ xCol, yLigne }, largeurColonne);
-	}
-
-	// colonnes
-	ySeparateur = yGeneral + hauteurGeneral + 12.f;
-	const float yColonnes = yGeneral + hauteurGeneral + 24.f;
-	zoneProies = sf::FloatRect({ x, yColonnes }, { largeurColonne, hauteurColonne });
-	zonePredateurs = sf::FloatRect({ x + largeurColonne + gouttiere, yColonnes }, { largeurColonne, hauteurColonne });
-	zoneHerbe = sf::FloatRect({ x + 2.f * (largeurColonne + gouttiere), yColonnes }, { largeurColonne, hauteurColonne });
-
-	auto placerColonne = [](ListeWidgets& liste, sf::FloatRect zoneCol)
-	{
-		float yLigne = zoneCol.position.y + enteteColonne;
-		for (auto& w : liste)
-		{
-			w->placer({ zoneCol.position.x + 6.f, yLigne }, zoneCol.size.x - 12.f);
-			yLigne += w->hauteur();
-		}
-	};
-	placerColonne(proies, zoneProies);
-	placerColonne(predateurs, zonePredateurs);
-	placerColonne(herbe, zoneHerbe);
+	const float xGauche = panneau.position.x + padding;
+	const float xDroite = xGauche + largeurCarte + gouttiere;
+	const float yHaut = panneau.position.y + 76.f;
+	const float yBas = yHaut + hauteurHaut + gouttiere;
+	general.placer({ { xGauche, yHaut }, { largeurCarte, hauteurHaut } });
+	herbe.placer({ { xDroite, yHaut }, { largeurCarte, hauteurHaut } });
+	proies.placer({ { xGauche, yBas }, { largeurCarte, hauteurBas } });
+	predateurs.placer({ { xDroite, yBas }, { largeurCarte, hauteurBas } });
 
 	// bouton d'export, à gauche de la croix des graphiques
 	boutonExporter = sf::FloatRect({ boutonFermerGraphique.position.x - 12.f - 150.f, boutonFermerGraphique.position.y }, { 150.f, 32.f });
@@ -619,10 +629,9 @@ void CInterface::terminerSaisieJours()
 
 CWidget* CInterface::widgetEnSaisie() const
 {
-	for (const auto* groupe : { &general, &proies, &predateurs, &herbe })
-		for (const auto& w : *groupe)
-			if (w->enSaisie())
-				return w.get();
+	for (CWidget* w : widgets)
+		if (w->enSaisie())
+			return w;
 	return nullptr;
 }
 
@@ -682,20 +691,18 @@ bool CInterface::gererEvenement(const sf::Event& event, const sf::RenderWindow& 
 		if (!ouvert)
 			return false;
 		sf::Vector2f souris = window.mapPixelToCoords(deplacement->position);
-		for (auto* groupe : { &general, &proies, &predateurs, &herbe })
-			for (auto& w : *groupe)
-				if (w->glisser(souris) && w->resetRequis)
-					reset = true;
+		for (CWidget* w : widgets)
+			if (w->glisser(souris) && w->resetRequis)
+				reset = true;
 		return reset;
 	}
 
 	if (const auto* relache = event.getIf<sf::Event::MouseButtonReleased>())
 	{
 		if (relache->button == sf::Mouse::Button::Left)
-			for (auto* groupe : { &general, &proies, &predateurs, &herbe })
-				for (auto& w : *groupe)
-					if (w->relacher() && w->resetRequis)
-						reset = true;
+			for (CWidget* w : widgets)
+				if (w->relacher() && w->resetRequis)
+					reset = true;
 		return reset;
 	}
 
@@ -756,18 +763,16 @@ bool CInterface::gererEvenement(const sf::Event& event, const sf::RenderWindow& 
 		return reset;
 	}
 
-	for (auto* groupe : { &general, &proies, &predateurs, &herbe })
-		for (auto& w : *groupe)
-			if (w->appuyer(souris) && w->resetRequis)
-				reset = true;
+	for (CWidget* w : widgets)
+		if (w->appuyer(souris) && w->resetRequis)
+			reset = true;
 	return reset;
 }
 
 void CInterface::animer(float dt)
 {
-	for (auto* groupe : { &general, &proies, &predateurs, &herbe })
-		for (auto& w : *groupe)
-			w->animer(dt);
+	for (CWidget* w : widgets)
+		w->animer(dt);
 
 	// le nombre max de petits ne peut pas être plus petit que le min
 	if (naissanceMaxH < naissanceMinH)
@@ -948,22 +953,37 @@ void CInterface::dessinerBarreLaterale(sf::RenderTarget& cible, sf::Vector2f sou
 	cible.draw(creerTexte(font, utf8("M : menu"), 12, Theme::texteDiscret, { x + 14.f, windowHeight - 24.f }));
 }
 
-void CInterface::dessinerColonne(sf::RenderTarget& cible, sf::Vector2f souris, const ListeWidgets& lignes, const std::string& titre, sf::Color accent, sf::FloatRect zone) const
+void CInterface::dessinerCarte(sf::RenderTarget& cible, sf::Vector2f souris, const CCarte& carte) const
 {
-	sf::ConvexShape carte = rectangleArrondi(zone.size, 12.f, Theme::carte);
-	carte.setPosition(zone.position);
-	cible.draw(carte);
+	const sf::Vector2f pos = carte.zone.position;
+	const float milieu = pos.x + carte.zone.size.x / 2.f;
+
+	sf::ConvexShape fond = rectangleArrondi(carte.zone.size, 12.f, Theme::carte);
+	fond.setPosition(pos);
+	cible.draw(fond);
 
 	// pastille de couleur + titre
 	sf::CircleShape pastille(5.f, 16);
 	pastille.setOrigin({ 5.f, 5.f });
-	pastille.setPosition({ zone.position.x + 22.f, zone.position.y + 28.f });
-	pastille.setFillColor(accent);
+	pastille.setPosition({ pos.x + 25.f, pos.y + 28.f });
+	pastille.setFillColor(carte.accent);
 	cible.draw(pastille);
-	cible.draw(creerTexte(font, utf8(titre), 20, Theme::texte, { zone.position.x + 36.f, zone.position.y + 28.f }, true));
+	cible.draw(creerTexte(font, utf8(carte.titre), 20, Theme::texte, { pos.x + 40.f, pos.y + 28.f }, true));
 
-	for (const auto& w : lignes)
-		w->dessiner(cible, souris);
+	// sous-titres des deux colonnes
+	const float ySousTitre = pos.y + enteteCarte + 10.f;
+	cible.draw(creerTexte(font, utf8(carte.titreGauche), 12, Theme::texteDiscret, { pos.x + 20.f, ySousTitre }, true));
+	cible.draw(creerTexte(font, utf8(carte.titreDroite), 12, Theme::texteDiscret, { milieu + 20.f, ySousTitre }, true));
+
+	// trait entre les deux colonnes
+	sf::RectangleShape separateur({ 1.f, carte.zone.size.y - enteteCarte - 16.f });
+	separateur.setPosition({ std::round(milieu), pos.y + enteteCarte });
+	separateur.setFillColor(Theme::survol);
+	cible.draw(separateur);
+
+	for (const ListeWidgets* liste : { &carte.gauche, &carte.droite })
+		for (const auto& w : *liste)
+			w->dessiner(cible, souris);
 }
 
 void CInterface::dessinerMenu(sf::RenderTarget& cible, sf::Vector2f souris) const
@@ -983,21 +1003,8 @@ void CInterface::dessinerMenu(sf::RenderTarget& cible, sf::Vector2f souris) cons
 
 	dessinerCroix(cible, boutonFermer, souris);
 
-	// section générale
-	cible.draw(creerTexte(font, utf8("GÉNÉRAL"), 13, Theme::texteDiscret, { x, y + 92.f }, true));
-	for (const auto& w : general)
-		w->dessiner(cible, souris);
-
-	// séparateur
-	sf::RectangleShape separateur({ panneau.size.x - 2.f * padding, 1.f });
-	separateur.setPosition({ x, ySeparateur });
-	separateur.setFillColor(Theme::carte);
-	cible.draw(separateur);
-
-	// colonnes proies / prédateurs / herbe
-	dessinerColonne(cible, souris, proies, "Proies", Theme::proie, zoneProies);
-	dessinerColonne(cible, souris, predateurs, "Prédateurs", Theme::predateur, zonePredateurs);
-	dessinerColonne(cible, souris, herbe, "Herbe", Theme::herbe, zoneHerbe);
+	for (const CCarte* carte : { &general, &herbe, &proies, &predateurs })
+		dessinerCarte(cible, souris, *carte);
 
 	// pied de page
 	cible.draw(creerTexte(font, utf8("« Population initiale » : Entrée pour valider, relance la simulation   ·   Échap pour fermer"), 13, Theme::texteDiscret,
