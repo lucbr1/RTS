@@ -548,7 +548,7 @@ void CGrille::predation(CCellule& cellule)
 		if (cellule.proies.empty())
 			return;
 
-		if (predateur->getSatiete() < tempsMortDeFaimC / 2)
+		if (predateur->getSatiete() < tempsMortDeFaimC / 2 && randomReel() < probaChasseReussite)
 		{
 			int index = randomizer(0, static_cast<int>(cellule.proies.size()) - 1);
 			ajouterAnimation(ProieMangee, cellule.proies[index]->getPosition());

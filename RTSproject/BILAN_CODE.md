@@ -10,7 +10,6 @@
 
 ### Extensions (partie 4)
 - [ ] gestation : naissance N jours après l'accouplement (un délai favorise les cycles)
-- [ ] chasse qui peut rater (probabilité de réussite)
 - [ ] déplacements guidés (loups vers les proies, proies vers l'herbe)
 
 ---

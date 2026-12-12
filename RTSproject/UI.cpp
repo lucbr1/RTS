@@ -265,7 +265,7 @@ void CCurseur::ecrire(unsigned int v)
 
 sf::FloatRect CCurseur::piste() const
 {
-	return sf::FloatRect({ zone.position.x + 14.f, zone.position.y + 42.f }, { zone.size.x - 28.f, 4.f });
+	return sf::FloatRect({ zone.position.x + 14.f, zone.position.y + 40.f }, { zone.size.x - 28.f, 4.f });
 }
 
 // moitié haute de la ligne (libellé + interrupteur)
@@ -512,6 +512,7 @@ CInterface::CInterface(const sf::Font& font)
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionC, 0, 50, c), &estCeQueTempsAvantReproductionC);
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionC, 0, 50, c), &reproductionEnFonctionDeLaSatieteC);
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Mort de faim après", tempsMortDeFaimC, 1, 50, c), &meurtDeFaimC);
+	ajouter(predateurs, std::make_unique<CCurseur>(font, "Réussite de la chasse", probaChasseReussite, c));
 	predateurs.push_back(std::make_unique<CInterrupteur>(font, "Mort de vieillesse", mortNaturelleC, c));
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Proba. de combat", probaCombat, c), &seBatteC);
 

@@ -48,6 +48,7 @@ inline bool reproductionEnFonctionDeLaSatieteC = true; // les predateurs se repr
 inline double seuilSatieteReproductionC = 20; // seuil de satiété pour la reproduction (0 à satiete)
 inline double mortaliteInitialeC = 0.0003; // probabilité qu'un prédateur meure dès le début de la simulation (0 à 1)
 inline double coefficientRisqueMortC = 0.00118; // coefficient de risque de mortalité (0 à 1) naturelle (vieillesse)
+inline double probaChasseReussite = 0.5; // probabilité qu'un prédateur affamé attrape une proie (0 à 1)
 
 inline unsigned int naissanceMinC = 1; // nombre minimum de louveteaux par naissance
 inline unsigned int naissanceMaxC = 1; // nombre maximum de louveteaux par naissance
