@@ -390,41 +390,45 @@ void CGrille::deplacement()
 	}
 }
 
-// chaque paire de proies en âge de se reproduire a une probabilité tauxReproductionH de donner un faon
+// dans chaque cellule, chaque mâle apte à se reproduire est associé à une femelle apte
 void CGrille::reproductionProies()
 {
-	std::vector<CProie*> reproducteurs;
 	for (size_t y = 0; y < grille.size(); ++y)
 	{
 		for (size_t x = 0; x < grille[y].size(); ++x)
 		{
 			auto& cellule = grille[y][x];
 
-			reproducteurs.clear();
+			std::vector<CProie*> males;
+			std::vector<CProie*> femelles;
 			for (auto proie : cellule.proies)
 				if (proie->peutSeReproduire())
-					reproducteurs.push_back(proie);
+					(proie->getSexe() == Sexe::Male ? males : femelles).push_back(proie);
 
-			for (size_t i = 0; i + 1 < reproducteurs.size(); i += 2)
-			{
-				if (randomReel() >= tauxReproductionH)
-					continue;
-
-				// std::max : si min > max, randomizer diviserait par 0
-				unsigned int nbBebes = randomizer(naissanceMinH, std::max(naissanceMinH, naissanceMaxH));
-				for (size_t j = 0; j < nbBebes; ++j)
-				{
-					cellule.proies.push_back(new CProie(static_cast<int>(x), static_cast<int>(y)));
-				}
-				ajouterAnimation(NaissanceProie, reproducteurs[i]->getPosition());
-
-				if (estCeQueTempsAvantReproductionH)
-				{
-					reproducteurs[i]->setTempsAvantReproduction(tempsAvantReproductionH);
-					reproducteurs[i + 1]->setTempsAvantReproduction(tempsAvantReproductionH);
-				}
-			}
+			size_t nbCouples = std::min(males.size(), femelles.size());
+			for (size_t i = 0; i < nbCouples; ++i)
+				naissanceProie(cellule, males[i], femelles[i], static_cast<int>(x), static_cast<int>(y));
 		}
+	}
+}
+
+// le couple (déjà apte) a une probabilité tauxReproductionH de donner une portée
+void CGrille::naissanceProie(CCellule& cellule, CProie* male, CProie* femelle, int x, int y)
+{
+	if (randomReel() >= tauxReproductionH)
+		return;
+
+	// std::max : si min > max, randomizer diviserait par 0
+	unsigned int nbBebes = randomizer(naissanceMinH, std::max(naissanceMinH, naissanceMaxH));
+	for (size_t i = 0; i < nbBebes; ++i)
+	{
+		cellule.proies.push_back(new CProie(x, y));
+	}
+	ajouterAnimation(NaissanceProie, male->getPosition());
+	if (estCeQueTempsAvantReproductionH)
+	{
+		male->setTempsAvantReproduction(tempsAvantReproductionH);
+		femelle->setTempsAvantReproduction(tempsAvantReproductionH);
 	}
 }
 
@@ -469,8 +473,8 @@ void CGrille::combatPredateurs(CCellule& cellule)
 	}
 }
 
-// les mâles se battent (si seBatteC), puis chaque mâle restant
-// est associé à une femelle et le couple peut se reproduire
+// les mâles se battent (si seBatteC), puis chaque mâle restant apte à se reproduire
+// est associé à une femelle apte et le couple peut se reproduire
 void CGrille::combatEtReproductionPredateurs(CCellule& cellule, int x, int y)
 {
 	combatPredateurs(cellule);
@@ -478,17 +482,18 @@ void CGrille::combatEtReproductionPredateurs(CCellule& cellule, int x, int y)
 	std::vector<CPredateur*> males;
 	std::vector<CPredateur*> femelles;
 	for (auto predateur : cellule.predateurs)
-		(predateur->getSexe() == Sexe::Male ? males : femelles).push_back(predateur);
+		if (predateur->peutSeReproduire())
+			(predateur->getSexe() == Sexe::Male ? males : femelles).push_back(predateur);
 
 	size_t nbCouples = std::min(males.size(), femelles.size());
 	for (size_t i = 0; i < nbCouples; ++i)
 		naissancePredateur(cellule, males[i], femelles[i], x, y);
 }
 
-// le couple a une probabilité tauxReproductionC de donner un louveteau
+// le couple (déjà apte) a une probabilité tauxReproductionC de donner une portée
 void CGrille::naissancePredateur(CCellule& cellule, CPredateur* male, CPredateur* femelle, int x, int y)
 {
-	if (!male->peutSeReproduire() || !femelle->peutSeReproduire() || randomReel() >= tauxReproductionC)
+	if (randomReel() >= tauxReproductionC)
 		return;
 
 	// std::max : si min > max, randomizer diviserait par 0

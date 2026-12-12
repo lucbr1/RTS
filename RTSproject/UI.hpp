@@ -56,6 +56,13 @@ public:
 	virtual bool relacher() { return false; }               // renvoie true si la valeur a changé pendant le glissement
 	virtual void animer(float) {}
 	virtual void dessiner(sf::RenderTarget& cible, sf::Vector2f souris) const = 0;
+
+	// saisie au clavier (zones de texte)
+	virtual bool enSaisie() const { return false; }
+	virtual bool contientChamp(sf::Vector2f) const { return false; } // la souris est sur la zone de texte
+	virtual void taper(char32_t) {}
+	virtual void effacerDernier() {}
+	virtual bool terminerSaisie() { return false; }         // renvoie true si la valeur a changé
 };
 
 // Ligne : libellé à gauche, interrupteur à droite, liée à un booléen
@@ -115,6 +122,33 @@ public:
 	void dessiner(sf::RenderTarget& cible, sf::Vector2f souris) const override;
 };
 
+// Zone de texte : libellé + interrupteur en haut, champ qui n'accepte que des chiffres en dessous.
+// La valeur n'est appliquée qu'à la fin de la saisie (Entrée, Échap ou clic ailleurs)
+class CChampTexte : public CWidget
+{
+	unsigned int* valeur;
+	bool* interrupteur;       // active ou non le champ
+	float animInter;
+	bool saisie = false;      // la zone de texte est sélectionnée
+	std::string texte;        // ce qui est tapé pendant la saisie
+
+	sf::FloatRect champ() const;
+
+public:
+	CChampTexte(const sf::Font& font, const std::string& libelle, unsigned int& valeur, bool& interrupteur, sf::Color accent, bool resetRequis = false);
+
+	float hauteur() const override { return 64.f; }
+	bool appuyer(sf::Vector2f souris) override;
+	void animer(float dt) override;
+	void dessiner(sf::RenderTarget& cible, sf::Vector2f souris) const override;
+
+	bool enSaisie() const override { return saisie; }
+	bool contientChamp(sf::Vector2f souris) const override { return champ().contains(souris); }
+	void taper(char32_t caractere) override;
+	void effacerDernier() override;
+	bool terminerSaisie() override;
+};
+
 using ListeWidgets = std::vector<std::unique_ptr<CWidget>>;
 
 // Barre latérale (bouton menu, statistiques, boutons des graphiques), menu des paramètres et graphiques
@@ -157,6 +191,7 @@ class CInterface
 	void calculerDisposition();
 	void exporterGraphique(); // exporte le graphique affiché dans un fichier .csv
 	void terminerSaisieJours();
+	CWidget* widgetEnSaisie() const; // zone de texte du menu sélectionnée (nullptr si aucune)
 	void dessinerBarreLaterale(sf::RenderTarget& cible, sf::Vector2f souris, unsigned int nbProies, unsigned int nbPredateurs, unsigned int jour) const;
 	void dessinerMenu(sf::RenderTarget& cible, sf::Vector2f souris) const;
 	void dessinerColonne(sf::RenderTarget& cible, sf::Vector2f souris, const ListeWidgets& lignes, const std::string& titre, sf::Color accent, sf::FloatRect zone) const;
@@ -166,7 +201,7 @@ public:
 	CInterface(const sf::Font& font);
 
 	bool estOuvert() const { return ouvert; }
-	bool saisieEnCours() const { return saisieJours; } // pendant la saisie, Espace n'avance pas la simulation
+	bool saisieEnCours() const { return saisieJours || widgetEnSaisie(); } // pendant la saisie, Espace n'avance pas la simulation
 	void basculer();
 
 	// ajoute l'état du jour aux graphiques

@@ -116,6 +116,39 @@ static void dessinerBascule(sf::RenderTarget& cible, sf::Vector2f position, sf::
 	cible.draw(bouton);
 }
 
+// ajoute un chiffre à une saisie (les autres caractères sont ignorés)
+static void ajouterChiffre(std::string& texte, char32_t caractere, size_t longueurMax)
+{
+	if (caractere < '0' || caractere > '9' || texte.size() >= longueurMax)
+		return;
+	if (texte == "0")
+		texte.clear(); // pas de 0 devant le nombre
+	texte += static_cast<char>(caractere);
+}
+
+// zone de texte numérique : pendant la saisie, le texte tapé suivi d'un curseur ;
+// sinon, la valeur avec un espace tous les 3 chiffres (10 000)
+static void dessinerChamp(sf::RenderTarget& cible, const sf::Font& font, sf::FloatRect zone, bool saisie, const std::string& texte,
+	unsigned int valeur, unsigned int taille, sf::Color fond, sf::Color accent, sf::Color couleurTexte)
+{
+	if (saisie)
+	{
+		// contour coloré quand la zone est sélectionnée
+		sf::ConvexShape contour = rectangleArrondi(zone.size + sf::Vector2f(4.f, 4.f), 12.f, accent);
+		contour.setPosition(zone.position - sf::Vector2f(2.f, 2.f));
+		cible.draw(contour);
+	}
+	sf::ConvexShape fondChamp = rectangleArrondi(zone.size, 10.f, fond);
+	fondChamp.setPosition(zone.position);
+	cible.draw(fondChamp);
+
+	std::string affiche = saisie ? texte + "|" : std::to_string(valeur);
+	if (!saisie)
+		for (int i = static_cast<int>(affiche.size()) - 3; i > 0; i -= 3)
+			affiche.insert(static_cast<size_t>(i), " ");
+	cible.draw(creerTexte(font, utf8(affiche), taille, couleurTexte, { zone.position.x + 14.f, zone.position.y + zone.size.y / 2.f }, true));
+}
+
 // fait avancer une animation vers sa cible (0 ou 1)
 static void avancerVers(float& valeur, float cible, float dt)
 {
@@ -351,6 +384,81 @@ void CCurseur::dessiner(sf::RenderTarget& cible, sf::Vector2f souris) const
 }
 
 // ---------------------------------------------------------------------------
+// CChampTexte
+// ---------------------------------------------------------------------------
+
+CChampTexte::CChampTexte(const sf::Font& font, const std::string& libelle, unsigned int& valeur, bool& interrupteur, sf::Color accent, bool resetRequis)
+	: CWidget(font, libelle, accent, &interrupteur), valeur(&valeur), interrupteur(&interrupteur), animInter(interrupteur ? 1.f : 0.f)
+{
+	this->resetRequis = resetRequis;
+}
+
+sf::FloatRect CChampTexte::champ() const
+{
+	return sf::FloatRect({ zone.position.x + 12.f, zone.position.y + 31.f }, { zone.size.x - 24.f, 28.f });
+}
+
+bool CChampTexte::appuyer(sf::Vector2f souris)
+{
+	// clic sur la ligne du libellé : bascule l'interrupteur
+	if (sf::FloatRect(zone.position, { zone.size.x, 30.f }).contains(souris))
+	{
+		*interrupteur = !*interrupteur;
+		return true;
+	}
+
+	if (estActif() && !saisie && champ().contains(souris))
+	{
+		saisie = true;
+		texte = std::to_string(*valeur);
+	}
+	return false;
+}
+
+void CChampTexte::taper(char32_t caractere)
+{
+	ajouterChiffre(texte, caractere, 5); // 99 999 au maximum
+}
+
+void CChampTexte::effacerDernier()
+{
+	if (!texte.empty())
+		texte.pop_back();
+}
+
+// un champ vide garde l'ancienne valeur
+bool CChampTexte::terminerSaisie()
+{
+	if (!saisie)
+		return false;
+	saisie = false;
+	const unsigned int nouvelle = texte.empty() ? *valeur : static_cast<unsigned int>(std::stoul(texte));
+	if (nouvelle == *valeur)
+		return false;
+	*valeur = nouvelle;
+	return true;
+}
+
+void CChampTexte::animer(float dt)
+{
+	avancerVers(animInter, *interrupteur ? 1.f : 0.f, dt);
+}
+
+void CChampTexte::dessiner(sf::RenderTarget& cible, sf::Vector2f souris) const
+{
+	const bool actifMaintenant = estActif();
+
+	// libellé et interrupteur (alignés avec ceux des curseurs)
+	const float yTexte = zone.position.y + 18.f;
+	const sf::Vector2f tailleInter(36.f, 20.f);
+	cible.draw(creerTexte(*font, libelle, 16, actifMaintenant ? Theme::texte : Theme::texteDiscret, { zone.position.x + 12.f, yTexte }));
+	dessinerBascule(cible, { zone.position.x + zone.size.x - 12.f - tailleInter.x, yTexte - tailleInter.y / 2.f }, tailleInter, accent, animInter);
+
+	const bool survol = actifMaintenant && champ().contains(souris);
+	dessinerChamp(cible, *font, champ(), saisie, texte, *valeur, 16, (saisie || survol) ? Theme::survol : Theme::panneau, accent, estompe(accent, actifMaintenant));
+}
+
+// ---------------------------------------------------------------------------
 // CInterface
 // ---------------------------------------------------------------------------
 
@@ -384,7 +492,7 @@ CInterface::CInterface(const sf::Font& font)
 
 	// --- proies
 	const sf::Color p = Theme::proie;
-	ajouter(proies, std::make_unique<CCurseur>(font, "Population initiale", popInitialeH, 0, 3000, p, nullptr, "", 10, true), &spawnH);
+	proies.push_back(std::make_unique<CChampTexte>(font, "Population initiale", popInitialeH, spawnH, p, true));
 	ajouter(proies, std::make_unique<CCurseur>(font, "Taux de reproduction", tauxReproductionH, p));
 	ajouter(proies, std::make_unique<CCurseur>(font, "Âge min. reproduction", ageMinReproductionH, 0, 120, p));
 	ajouter(proies, std::make_unique<CCurseur>(font, "Petits min. par portée", naissanceMinH, 1, 10, p, nullptr, ""));
@@ -396,7 +504,7 @@ CInterface::CInterface(const sf::Font& font)
 
 	// --- prédateurs
 	const sf::Color c = Theme::predateur;
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Population initiale", popInitialeC, 0, 3000, c, nullptr, "", 10, true), &spawnC);
+	predateurs.push_back(std::make_unique<CChampTexte>(font, "Population initiale", popInitialeC, spawnC, c, true));
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Taux de reproduction", tauxReproductionC, c));
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Âge min. reproduction", ageMinReproductionC, 0, 120, c));
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Petits min. par portée", naissanceMinC, 1, 10, c, nullptr, ""));
@@ -508,17 +616,24 @@ void CInterface::terminerSaisieJours()
 		t = std::stoul(texteJours);
 }
 
+CWidget* CInterface::widgetEnSaisie() const
+{
+	for (const auto* groupe : { &general, &proies, &predateurs, &herbe })
+		for (const auto& w : *groupe)
+			if (w->enSaisie())
+				return w.get();
+	return nullptr;
+}
+
 bool CInterface::gererEvenement(const sf::Event& event, const sf::RenderWindow& window)
 {
-	// saisie dans la zone de texte : on n'accepte que les chiffres (6 au maximum)
+	// saisie dans une zone de texte : on n'accepte que les chiffres
 	if (const auto* texte = event.getIf<sf::Event::TextEntered>())
 	{
-		if (saisieJours && texte->unicode >= '0' && texte->unicode <= '9' && texteJours.size() < 6)
-		{
-			if (texteJours == "0")
-				texteJours.clear(); // pas de 0 devant le nombre
-			texteJours += static_cast<char>(texte->unicode);
-		}
+		if (saisieJours)
+			ajouterChiffre(texteJours, texte->unicode, 6);
+		else if (CWidget* champ = widgetEnSaisie())
+			champ->taper(texte->unicode);
 		return false;
 	}
 
@@ -531,6 +646,14 @@ bool CInterface::gererEvenement(const sf::Event& event, const sf::RenderWindow& 
 				texteJours.pop_back();
 			else if (touche->code == sf::Keyboard::Key::Enter || touche->code == sf::Keyboard::Key::Escape)
 				terminerSaisieJours();
+			return false;
+		}
+		if (CWidget* champ = widgetEnSaisie())
+		{
+			if (touche->code == sf::Keyboard::Key::Backspace)
+				champ->effacerDernier();
+			else if (touche->code == sf::Keyboard::Key::Enter || touche->code == sf::Keyboard::Key::Escape)
+				return champ->terminerSaisie() && champ->resetRequis;
 			return false;
 		}
 
@@ -581,12 +704,17 @@ bool CInterface::gererEvenement(const sf::Event& event, const sf::RenderWindow& 
 
 	sf::Vector2f souris = window.mapPixelToCoords(clicSouris->position);
 
+	// clic en dehors de la zone de texte du menu sélectionnée : fin de la saisie
+	// (les return suivants renvoient reset pour ne pas perdre cette demande)
+	if (CWidget* champ = widgetEnSaisie(); champ && !champ->contientChamp(souris))
+		reset = champ->terminerSaisie() && champ->resetRequis;
+
 	// clic dans la zone de texte : début de la saisie ; clic ailleurs : fin de la saisie
 	if (champJours.contains(souris))
 	{
 		saisieJours = true;
 		texteJours = std::to_string(t);
-		return false;
+		return reset;
 	}
 	if (saisieJours)
 		terminerSaisieJours();
@@ -594,7 +722,7 @@ bool CInterface::gererEvenement(const sf::Event& event, const sf::RenderWindow& 
 	if (boutonMenu.contains(souris))
 	{
 		basculer();
-		return false;
+		return reset;
 	}
 
 	for (int i = 0; i < 4; ++i)
@@ -604,7 +732,7 @@ bool CInterface::gererEvenement(const sf::Event& event, const sf::RenderWindow& 
 			Vue choisie = static_cast<Vue>(i + 1);
 			vue = (vue == choisie) ? Vue::Aucune : choisie;
 			ouvert = false;
-			return false;
+			return reset;
 		}
 	}
 
@@ -613,18 +741,18 @@ bool CInterface::gererEvenement(const sf::Event& event, const sf::RenderWindow& 
 		if (vue != Vue::Aucune && boutonExporter.contains(souris))
 		{
 			exporterGraphique();
-			return false;
+			return reset;
 		}
 		// clic sur la croix ou sur la simulation en dehors du graphique
 		if (boutonFermerGraphique.contains(souris) || (!panneauGraphique.contains(souris) && souris.x < windowWidth))
 			vue = Vue::Aucune;
-		return false;
+		return reset;
 	}
 
 	if (boutonFermer.contains(souris) || !panneau.contains(souris))
 	{
 		ouvert = false; // clic sur la croix ou en dehors du panneau
-		return false;
+		return reset;
 	}
 
 	for (auto* groupe : { &general, &proies, &predateurs, &herbe })
@@ -809,23 +937,9 @@ void CInterface::dessinerBarreLaterale(sf::RenderTarget& cible, sf::Vector2f sou
 
 	// zone de texte "jours par Espace"
 	cible.draw(creerTexte(font, utf8("JOURS PAR ESPACE"), 12, Theme::texteDiscret, { x + 14.f, champJours.position.y - 18.f }, true));
-	if (saisieJours)
-	{
-		// contour bleu quand la zone est sélectionnée
-		sf::ConvexShape contour = rectangleArrondi(champJours.size + sf::Vector2f(4.f, 4.f), 12.f, Theme::general);
-		contour.setPosition(champJours.position - sf::Vector2f(2.f, 2.f));
-		cible.draw(contour);
-	}
-	sf::ConvexShape fondChamp = rectangleArrondi(champJours.size, 10.f, (saisieJours || champJours.contains(souris)) ? Theme::survol : Theme::carte);
-	fondChamp.setPosition(champJours.position);
-	cible.draw(fondChamp);
+	dessinerChamp(cible, font, champJours, saisieJours, texteJours, t, 18,
+		(saisieJours || champJours.contains(souris)) ? Theme::survol : Theme::carte, Theme::general, Theme::texte);
 
-	// pendant la saisie : le texte tapé suivi d'un curseur ; sinon : la valeur avec un espace tous les 3 chiffres (10 000)
-	std::string valeur = saisieJours ? texteJours + "|" : std::to_string(t);
-	if (!saisieJours)
-		for (int i = static_cast<int>(valeur.size()) - 3; i > 0; i -= 3)
-			valeur.insert(static_cast<size_t>(i), " ");
-	cible.draw(creerTexte(font, utf8(valeur), 18, Theme::texte, { champJours.position.x + 14.f, champJours.position.y + champJours.size.y / 2.f }, true));
 	// aide en bas
 	cible.draw(creerTexte(font, utf8("Espace : avancer"), 12, Theme::texteDiscret, { x + 14.f, windowHeight - 84.f }));
 	cible.draw(creerTexte(font, utf8(afficherGrille ? "G : grille (on)" : "G : grille (off)"), 12, Theme::texteDiscret, { x + 14.f, windowHeight - 64.f }));
@@ -885,7 +999,7 @@ void CInterface::dessinerMenu(sf::RenderTarget& cible, sf::Vector2f souris) cons
 	dessinerColonne(cible, souris, herbe, "Herbe", Theme::herbe, zoneHerbe);
 
 	// pied de page
-	cible.draw(creerTexte(font, utf8("« Population initiale » relance la simulation   ·   Échap pour fermer"), 13, Theme::texteDiscret,
+	cible.draw(creerTexte(font, utf8("« Population initiale » : Entrée pour valider, relance la simulation   ·   Échap pour fermer"), 13, Theme::texteDiscret,
 		{ x, panneau.position.y + panneau.size.y - 26.f }));
 }
 
