@@ -25,6 +25,7 @@ public:
 
 	sf::Vector2f getPosition() const { return position; }
 	bool estVivant() const { return causeMort == CauseMort::Aucune; }
+	void mourir(CauseMort cause) { causeMort = cause; }
 	CauseMort getCauseMort() const { return causeMort; }
 	unsigned int getAge() const { return age; }
 	Sexe getSexe() const { return sexe; }

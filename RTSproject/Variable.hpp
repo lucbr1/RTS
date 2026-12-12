@@ -43,7 +43,7 @@ inline unsigned int tempsAvantReproductionC = 20; // jours
 inline bool meurtDeFaimC = true;
 inline unsigned int tempsMortDeFaimC = 30; // jours sans manger avant de mourir
 inline bool seBatteC = false;
-inline double probaCombat = 0.2; // probabilité qu'un mâle meure au combat (quand il y a plusieurs mâles dans la cellule)
+inline double probaCombat = 0.2; // probabilité que deux mâles de la même cellule s'affrontent (un seul survit)
 inline bool reproductionEnFonctionDeLaSatieteC = true; // les predateurs se reproduisent en fonction de leur satiété
 inline double seuilSatieteReproductionC = 20; // seuil de satiété pour la reproduction (0 à satiete)
 inline double mortaliteInitialeC = 0.0003; // probabilité qu'un prédateur meure dès le début de la simulation (0 à 1)
@@ -77,7 +77,8 @@ enum class CauseMort
 {
 	Aucune,
 	Faim,
-	Naturelle
+	Naturelle,
+	Combat
 };
 
 enum Sexe

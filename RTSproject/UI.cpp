@@ -513,7 +513,7 @@ CInterface::CInterface(const sf::Font& font)
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionC, 0, 50, c), &reproductionEnFonctionDeLaSatieteC);
 	ajouter(predateurs, std::make_unique<CCurseur>(font, "Mort de faim après", tempsMortDeFaimC, 1, 50, c), &meurtDeFaimC);
 	predateurs.push_back(std::make_unique<CInterrupteur>(font, "Mort de vieillesse", mortNaturelleC, c));
-	ajouter(predateurs, std::make_unique<CCurseur>(font, "Combats (mort)", probaCombat, c), &seBatteC);
+	ajouter(predateurs, std::make_unique<CCurseur>(font, "Proba. de combat", probaCombat, c), &seBatteC);
 
 	// --- herbe
 	const sf::Color h = Theme::herbe;

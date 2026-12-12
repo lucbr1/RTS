@@ -8,19 +8,7 @@
 
 ## 1. Ce qu'il reste du TP (partie 3)
 
-### 3.6 (3) – Combat **ou** reproduction
-- [ ] actuellement : combat des mâles (probabilité `probaCombat`, si `seBatteC`) **puis** reproduction (`combatEtReproductionPredateurs`, `Grille.cpp:478`)
-- [ ] TP : tirage au sort ➜ (1) combat **ou** (2) reproduction
-
 ### Extensions (partie 4)
-- [x] courbes de population, diagramme de phases et export CSV
-- [x] mort de vieillesse (loi de Gompertz, `isDead` dans `fonctions.cpp`)
-- [x] végétation (herbe)
-- [x] portées de plusieurs petits (min / max par espèce)
-- [x] âge minimum de reproduction propre à chaque espèce
-- [x] satiété de départ aléatoire (évite que tous les animaux aient faim le même jour)
-- [x] mâle / femelle chez les proies : un couple = un mâle + une femelle (`reproductionProies` et `naissanceProie`, `Grille.cpp:394`)
-- [x] couples formés seulement entre animaux aptes à se reproduire (proies et prédateurs) : un jeune ne bloque plus un adulte
 - [ ] gestation : naissance N jours après l'accouplement (un délai favorise les cycles)
 - [ ] chasse qui peut rater (probabilité de réussite)
 - [ ] déplacements guidés (loups vers les proies, proies vers l'herbe)
@@ -29,6 +17,7 @@
 
 ## 2. Diagramme de phases en « escargot » (spirale) – ⚠️ à réajuster
 > Réglages trouvés **avant** l'ajout du sexe chez les proies. Retestés avec le code actuel (6 × 2000 jours) : les deux espèces survivent toujours (~3650 proies / ~355 loups), cycles d'environ 175 jours dans 4 essais sur 6, mais **moins nets** qu'avec l'ancien code.
+> Depuis les duels, « Combats 20 % » veut dire « 20 % de chances que deux mâles s'affrontent » (avant : 20 % de mort par mâle) ; les deux espèces survivent toujours (3 × 2000 jours, ~3600 proies / ~340 loups).
 > À faire : rechercher de nouveaux réglages.
 
 Recherche : 2500 réglages au hasard puis 600 variantes des meilleurs (chacune répétée 3 fois), 2000 jours.
@@ -53,13 +42,12 @@ Général : cases **25 px** — Herbe : **2** par case, repousse **1 j**.
 ---
 
 ## 3. Divers
-- seuil de faim des prédateurs `tempsMortDeFaimC / 2` (`Grille.cpp:522`) ➜ éventuellement une variable dans `Variable.hpp`
+- seuil de faim des prédateurs `tempsMortDeFaimC / 2` (`Grille.cpp:541`) ➜ éventuellement une variable dans `Variable.hpp`
 - « Repro. si satiété > » peut dépasser « Mort de faim après » (satiété max) ➜ plus aucune reproduction ; limiter le curseur au max de satiété
 - si `spawnH` et `spawnC` sont tous les deux sur off ➜ `gameLoop()` ne fait rien, mais le jour avance quand même
 
 ---
 
 ## 4. Ordre conseillé
-1. Combat **ou** reproduction (3.6 (3))
-2. Retrouver des réglages pour l'escargot (§2)
-3. Extensions restantes (gestation, chasse qui peut rater, déplacements guidés)
+1. Retrouver des réglages pour l'escargot (§2)
+2. Extensions restantes (gestation, chasse qui peut rater, déplacements guidés)

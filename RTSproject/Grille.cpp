@@ -449,31 +449,50 @@ void CGrille::gameLoopPredateur()
 	}
 }
 
-// si les prédateurs se battent et qu'il y a plusieurs mâles dans la cellule,
-// chaque mâle a une probabilité probaCombat de mourir au combat
+// les mâles de la cellule sont pris deux par deux : chaque duo a une probabilité probaCombat de s'affronter.
+// s'ils s'affrontent, l'un des deux meurt et le gagnant ne peut pas se reproduire ce tour-ci
 void CGrille::combatPredateurs(CCellule& cellule)
 {
+	if (!seBatteC)
+		return;
+
 	std::vector<CPredateur*> males;
 	for (auto predateur : cellule.predateurs)
 		if (predateur->getSexe() == Sexe::Male)
 			males.push_back(predateur);
 
-	if (!seBatteC || males.size() <= 1)
-		return;
-
-	for (auto male : males)
+	for (size_t i = 0; i + 1 < males.size(); i += 2)
 	{
-		if (randomReel() < probaCombat)
-		{
-			ajouterAnimation(CombatPredateur, male->getPosition());
-			// on le retire de la cellule avant de le supprimer
-			cellule.predateurs.erase(std::find(cellule.predateurs.begin(), cellule.predateurs.end(), male));
-			delete male;
-		}
+		if (randomReel() >= probaCombat)
+			continue; // pas d'affrontement : les deux peuvent se reproduire normalement
+
+		// une chance sur deux de gagner
+		CPredateur* gagnant = males[i];
+		CPredateur* perdant = males[i + 1];
+		if (randomizer(0, 1) == 0)
+			std::swap(gagnant, perdant);
+
+		ajouterAnimation(CombatPredateur, perdant->getPosition());
+		perdant->mourir(CauseMort::Combat);
+
+		// s'il n'est pas apte, il ne peut déjà pas se reproduire : on garde son délai actuel
+		if (gagnant->peutSeReproduire())
+			gagnant->setTempsAvantReproduction(1);
 	}
+
+	// on garde les vivants et on supprime les morts
+	std::vector<CPredateur*> vivants;
+	for (auto predateur : cellule.predateurs)
+	{
+		if (predateur->estVivant())
+			vivants.push_back(predateur);
+		else
+			delete predateur;
+	}
+	cellule.predateurs = vivants;
 }
 
-// les mâles se battent (si seBatteC), puis chaque mâle restant apte à se reproduire
+// des duels de mâles ont lieu (si seBatteC), puis chaque mâle encore apte à se reproduire
 // est associé à une femelle apte et le couple peut se reproduire
 void CGrille::combatEtReproductionPredateurs(CCellule& cellule, int x, int y)
 {
