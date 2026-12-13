@@ -96,6 +96,10 @@ class CCurseur : public CWidget
 	bool* interrupteur = nullptr; // si non nul : interrupteur à droite du libellé, qui active le curseur
 	float animInter = 0.f;
 
+	const unsigned int* limite = nullptr; // si non nul : le curseur ne peut pas dépasser *limite - marge
+	unsigned int marge = 0;
+
+	unsigned int maxActuel() const;
 	sf::FloatRect piste() const;
 	sf::FloatRect zoneInterrupteur() const;
 	bool majDepuisSouris(sf::Vector2f souris);
@@ -113,6 +117,8 @@ public:
 
 	// ajoute un interrupteur sur la ligne du libellé ; le curseur n'est actif que s'il est allumé
 	CCurseur& avecInterrupteur(bool& valeur);
+	// le maximum du curseur suit une autre variable (valeur - marge)
+	CCurseur& limiterPar(const unsigned int& valeur, unsigned int marge);
 
 	float hauteur() const override { return 56.f; }
 	bool appuyer(sf::Vector2f souris) override;

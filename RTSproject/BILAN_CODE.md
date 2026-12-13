@@ -6,63 +6,53 @@
 
 ---
 
-## 1. Ce que tu peux encore ajouter / améliorer
+## 1. Pour le rendu – avant le **30 janvier 2027**
+
+Tout doit être dans une branche nommée **`release`** du dépôt.
+
+- [ ] **Plaquette d'une page ou diaporama** (10 points) : cas d'usage, limites, ce qui rend l'outil différent ➜ l'escargot, les réglages en direct et les extensions (§5 du README) font de bons exemples
+- [x] **Documentation technique** (5 points) : `README.md` – à relire et à garder à jour
+- [ ] **Matrice des charges** : elle s'arrête au 27/11 ; ajouter les séances suivantes (gestation, réussite de chasse, UI…), en indiquant « IA » pour les tâches faites avec une IA
+- [ ] **Archive ZIP** de la version Release, à tester sur un PC sans Visual Studio. Y mettre :
+  - `RTS.exe`, le dossier `assets` et toutes les `.dll` de `out/build/x64-release`
+  - `MSVCP140.dll`, `VCRUNTIME140.dll` et `VCRUNTIME140_1.dll` : **elles ne sont pas copiées par la compilation**, et sans elles le programme ne démarre pas sur un PC sans outils de dev
+- [ ] **Nettoyer le code source** dans `release` :
+  - code commenté dans `LotkaVolterra.cpp:47` et `Verhulst.cpp:29` ➜ choisir la méthode avec une variable plutôt qu'en commentant une ligne
+  - `arial.ttf` à la racine : en double, seul celui de `RTSproject/assets` sert
+  - section `//Commun` vide (`Variable.hpp:14`)
+  - ce fichier `BILAN_CODE.md`, qui est une note de travail
+
+---
+
+## 2. À corriger
+
+- **Faim des proies** : `Grille.cpp:371` compare la satiété à `seuilSatieteReproductionH`, qui est le réglage « Repro. si satiété > ». Ce réglage change donc quand les proies mangent, **même quand son interrupteur est éteint** ➜ utiliser `tempsMortDeFaimH / 2`, comme pour les loups (`:558`). Avec les valeurs par défaut, le résultat est le même (seuil de 2)
+- `naissanceParGestationPredateur` dans `gameLoopPredateur` (`Grille.cpp:459`) ne sert à rien : sans proies, les loups ne s'accouplent jamais, donc aucune gestation
+- ⚠ Ninja ne recompile pas toujours les `.cpp` quand un `.hpp` change ➜ **Générer ▸ Tout regénérer** après une modif d'en-tête (c'est le cas ici : `UI.hpp` a changé)
+
+---
+
+## 3. Ce que tu peux encore ajouter / améliorer
 
 ### Pour la simulation
 - [ ] **déplacements guidés** : loups vers une case voisine avec une proie, proies vers l'herbe (ou fuite devant un loup)
 - [ ] **âges de départ aléatoires** : tous les animaux démarrent à l'âge minimum de reproduction (`Grille.cpp:71` et `:80`) ➜ première vague de naissances synchronisée
-- [ ] **les proies ne mangent que si elles ont faim** : elles consomment l'herbe même avec la satiété au max (`Grille.cpp:371`)
-- [ ] **combats entre adultes seulement** : un louveteau qui vient de naître peut mourir en duel (`combatPredateurs`, `Grille.cpp:466`)
 - [ ] saison de reproduction (naissances limitées à une partie de l'année)
 
 ### Pour l'utilisation
 - [ ] **graine aléatoire réglable** (`fonctions.cpp:7`) : même graine = même simulation ➜ pratique pour montrer un résultat précis à l'oral
 - [ ] **boutons de préréglages** (ex. « Escargot », « Extinction ») ou sauvegarde / chargement des réglages dans un fichier
-- [ ] `README.md` presque vide : expliquer comment compiler, les touches et les règles de la simulation
 
 ---
 
-## 2. Diagramme de phases en « escargot » (spirale) – ✅ trouvé
+## 4. Diagramme de phases en « escargot » (spirale) – ⏳ recherche en cours
 
-Réglages trouvés avec le code actuel (sexe, gestation, duels, réussite de chasse).
-
-| Réglage | Proies | Prédateurs |
-|---|---|---|
-| Population initiale | 19440 | 3170 |
-| Taux de reproduction | 47 % | 91 % |
-| Âge min. reproduction | 0 j | 24 j |
-| Petits par portée | 3 à 6 | 5 à 6 |
-| Délai de reproduction | 1 j | 40 j |
-| Repro. si satiété > | off | off |
-| Temps de gestation | 4 j | 3 j |
-| Mort de faim après | 4 j | 4 j |
-| Mort de vieillesse | on | off |
-| Réussite de la chasse | — | 100 % |
-| Proba. de combat | — | 44 % |
-
-Général : cases **10 px** — Herbe : **3** par case, repousse **1 j**.
-
-- **Résultat** : 3 à 4 boucles nettes qui se resserrent autour de ~47 000 proies / ~14 400 loups, un tour tous les ~125 jours ; ensuite le hasard prend le dessus et la courbe tourne au centre
-- **Fiabilité** : les deux espèces vivantes dans 24 essais sur 24 (1500 jours)
-- **S'arrêter vers 500-600 jours** : la spirale est alors la plus lisible
-- **Lancer en Release**, animations coupées (touche A), « Jours par Espace » élevé : il y a jusqu'à ~110 000 animaux
-- **Population de départ à respecter** : avec trop de loups au départ (18 000 ou plus), les proies s'effondrent et il n'y a plus de spirale
-- Si c'est trop lent : cases **15 px** avec 8590 proies / 1400 loups ➜ même forme, mais moins de boucles et plus de bruit
-
-Pourquoi ça marche : plus il y a de cases, plus il y a d'animaux, et moins le hasard se voit. Le long délai de reproduction des loups (40 j) retarde leur réaction, ce qui aide sans doute la courbe à tourner (pas testé séparément).
+Les valeurs par défaut actuelles ne donnent plus une belle spirale depuis les changements sur la faim des proies et les combats entre adultes. Nouveau réglage à venir.
 
 ---
 
-## 3. À corriger
-
-- « Mort de faim après » = **1 j** pour les prédateurs ➜ `tempsMortDeFaimC / 2` vaut 0 (`Grille.cpp:558`) : ils ne chassent jamais et meurent tous ; minimum du curseur à mettre à 2
-- « Repro. si satiété > » peut dépasser « Mort de faim après » (satiété max) ➜ plus aucune reproduction ; limiter le curseur au max de satiété
-- `naissanceParGestationPredateur` dans `gameLoopPredateur` (`Grille.cpp:459`) ne sert à rien : sans proies, les loups ne s'accouplent jamais, donc aucune gestation
-- ⚠ Ninja ne recompile pas toujours les `.cpp` quand un `.hpp` change ➜ **Générer ▸ Tout regénérer** après une modif d'en-tête
-
----
-
-## 4. Ordre conseillé
-1. Les deux limites de curseur du §3 (rapide)
-2. Graine aléatoire + préréglage « Escargot » (valeurs du §2)
-3. Déplacements guidés
+## 5. Ordre conseillé
+1. Faim des proies (§2, une ligne)
+2. Graine aléatoire + préréglage « Escargot »
+3. Plaquette ou diaporama, et inscription en amphi
+4. Branche `release` : nettoyage, matrice, ZIP testé sur un autre PC

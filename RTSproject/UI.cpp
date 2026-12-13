@@ -244,6 +244,20 @@ CCurseur& CCurseur::avecInterrupteur(bool& valeur)
 	return *this;
 }
 
+CCurseur& CCurseur::limiterPar(const unsigned int& valeur, unsigned int marge)
+{
+	limite = &valeur;
+	this->marge = marge;
+	return *this;
+}
+
+unsigned int CCurseur::maxActuel() const
+{
+	if (!limite)
+		return max;
+	return std::clamp(*limite > marge ? *limite - marge : 0u, min, max);
+}
+
 unsigned int CCurseur::lire() const
 {
 	if (resetRequis && enGlissement)
@@ -278,8 +292,8 @@ bool CCurseur::majDepuisSouris(sf::Vector2f souris)
 {
 	sf::FloatRect p = piste();
 	float t = std::clamp((souris.x - p.position.x) / p.size.x, 0.f, 1.f);
-	unsigned int nbPas = static_cast<unsigned int>(std::round(t * (max - min) / pas));
-	unsigned int nouvelle = std::min(max, min + nbPas * pas);
+	unsigned int nbPas = static_cast<unsigned int>(std::round(t * (maxActuel() - min) / pas));
+	unsigned int nouvelle = std::min(maxActuel(), min + nbPas * pas);
 	if (nouvelle == lire())
 		return false;
 	ecrire(nouvelle);
@@ -331,6 +345,10 @@ void CCurseur::animer(float dt)
 {
 	if (interrupteur)
 		avancerVers(animInter, *interrupteur ? 1.f : 0.f, dt);
+
+	// la limite a baissé : la valeur la suit
+	if (lire() > maxActuel())
+		ecrire(maxActuel());
 }
 
 void CCurseur::dessiner(sf::RenderTarget& cible, sf::Vector2f souris) const
@@ -361,7 +379,8 @@ void CCurseur::dessiner(sf::RenderTarget& cible, sf::Vector2f souris) const
 		dessinerBascule(cible, { xInter, yTexte - tailleInter.y / 2.f }, tailleInter, accent, animInter);
 
 	// piste
-	float t = (max > min) ? static_cast<float>(lire() - min) / (max - min) : 0.f;
+	const unsigned int maximum = maxActuel();
+	float t = (maximum > min) ? std::min(1.f, static_cast<float>(lire() - min) / (maximum - min)) : 0.f;
 
 	sf::ConvexShape fondPiste = rectangleArrondi(p.size, 2.f, estompe(Theme::interrupteurOff, actifMaintenant));
 	fondPiste.setPosition(p.position);
@@ -479,11 +498,13 @@ CInterface::CInterface(const sf::Font& font)
 	phases(Theme::general, "Proies", "Prédateurs")
 {
 	// chaque ligne : libellé + valeur, interrupteur éventuel à droite, curseur en dessous
-	auto ajouter = [](ListeWidgets& liste, std::unique_ptr<CCurseur> curseur, bool* interrupteur = nullptr)
+	auto ajouter = [](ListeWidgets& liste, std::unique_ptr<CCurseur> curseur, bool* interrupteur = nullptr) -> CCurseur&
 	{
+		CCurseur& ajoute = *curseur;
 		if (interrupteur)
-			curseur->avecInterrupteur(*interrupteur);
+			ajoute.avecInterrupteur(*interrupteur);
 		liste.push_back(std::move(curseur));
+		return ajoute;
 	};
 
 	// --- général
@@ -509,13 +530,14 @@ CInterface::CInterface(const sf::Font& font)
 	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Petits min. par portée", naissanceMinH, 1, 10, p, nullptr, ""));
 	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Petits max. par portée", naissanceMaxH, 1, 10, p, nullptr, ""));
 	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionH, 0, 50, p), &estCeQueTempsAvantReproductionH);
-	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionH, 0, 50, p), &reproductionEnFonctionDeLaSatieteH);
+	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionH, 0, 50, p), &reproductionEnFonctionDeLaSatieteH)
+		.limiterPar(tempsMortDeFaimH, 1); // satiété max d'une proie qui vient de manger : il faut pouvoir dépasser le seuil
 	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Temps de Gestation", tempsGestationH, 0, 100, p));
 
 	// --- prédateurs : population et survie
 	const sf::Color c = Theme::predateur;
 	predateurs.gauche.push_back(std::make_unique<CChampTexte>(font, "Population initiale", popInitialeC, spawnC, c, true));
-	ajouter(predateurs.gauche, std::make_unique<CCurseur>(font, "Mort de faim après", tempsMortDeFaimC, 1, 50, c), &meurtDeFaimC);
+	ajouter(predateurs.gauche, std::make_unique<CCurseur>(font, "Mort de faim après", tempsMortDeFaimC, 2, 50, c), &meurtDeFaimC);
 	ajouter(predateurs.gauche, std::make_unique<CCurseur>(font, "Réussite de la chasse", probaChasseReussite, c));
 	ajouter(predateurs.gauche, std::make_unique<CCurseur>(font, "Proba. de combat", probaCombat, c), &seBatteC);
 	predateurs.gauche.push_back(std::make_unique<CInterrupteur>(font, "Mort de vieillesse", mortNaturelleC, c));
@@ -526,7 +548,8 @@ CInterface::CInterface(const sf::Font& font)
 	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Petits min. par portée", naissanceMinC, 1, 10, c, nullptr, ""));
 	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Petits max. par portée", naissanceMaxC, 1, 10, c, nullptr, ""));
 	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionC, 0, 50, c), &estCeQueTempsAvantReproductionC);
-	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionC, 0, 50, c), &reproductionEnFonctionDeLaSatieteC);
+	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionC, 0, 50, c), &reproductionEnFonctionDeLaSatieteC)
+		.limiterPar(tempsMortDeFaimC, 2); // les loups se reproduisent avant de chasser : ils ont déjà perdu 1 de satiété
 	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Temps de Gestation", tempsGestationC, 0, 100, c));
 
 	for (const CCarte* carte : { &general, &herbe, &proies, &predateurs })

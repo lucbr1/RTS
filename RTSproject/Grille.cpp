@@ -368,7 +368,7 @@ void CGrille::deplacement()
 		}
 		auto& celluleproie = cellule(proie);
 		celluleproie.proies.push_back(proie);
-		if (celluleproie.quantiteHerbe > 0)
+		if (celluleproie.quantiteHerbe > 0 && proie->getSatiete() <= tempsMortDeFaimH / 2)
 		{
 			celluleproie.quantiteHerbe--;
 			proie->setSatiete(tempsMortDeFaimH);
@@ -470,7 +470,7 @@ void CGrille::combatPredateurs(CCellule& cellule)
 
 	static std::vector<CPredateur*> males;
 	for (auto predateur : cellule.predateurs)
-		if (predateur->getSexe() == Sexe::Male)
+		if (predateur->getSexe() == Sexe::Male && predateur->getAge() >= ageMinReproductionC)
 			males.push_back(predateur);
 
 	for (size_t i = 0; i + 1 < males.size(); i += 2)
