@@ -366,7 +366,7 @@ void CGrille::deplacement()
 			delete proie;
 			continue;
 		}
-		auto& celluleproie = cellule(proie); // & : sinon on modifie une copie de la cellule
+		auto& celluleproie = cellule(proie);
 		celluleproie.proies.push_back(proie);
 		if (celluleproie.quantiteHerbe > 0)
 		{

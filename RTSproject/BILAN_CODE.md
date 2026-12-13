@@ -6,46 +6,63 @@
 
 ---
 
-## 1. Ce qu'il reste du TP (partie 3)
+## 1. Ce que tu peux encore ajouter / améliorer
 
-### Extensions (partie 4)
-- [ ] déplacements guidés (loups vers les proies, proies vers l'herbe)
+### Pour la simulation
+- [ ] **déplacements guidés** : loups vers une case voisine avec une proie, proies vers l'herbe (ou fuite devant un loup)
+- [ ] **âges de départ aléatoires** : tous les animaux démarrent à l'âge minimum de reproduction (`Grille.cpp:71` et `:80`) ➜ première vague de naissances synchronisée
+- [ ] **les proies ne mangent que si elles ont faim** : elles consomment l'herbe même avec la satiété au max (`Grille.cpp:371`)
+- [ ] **combats entre adultes seulement** : un louveteau qui vient de naître peut mourir en duel (`combatPredateurs`, `Grille.cpp:466`)
+- [ ] saison de reproduction (naissances limitées à une partie de l'année)
+
+### Pour l'utilisation
+- [ ] **graine aléatoire réglable** (`fonctions.cpp:7`) : même graine = même simulation ➜ pratique pour montrer un résultat précis à l'oral
+- [ ] **boutons de préréglages** (ex. « Escargot », « Extinction ») ou sauvegarde / chargement des réglages dans un fichier
+- [ ] `README.md` presque vide : expliquer comment compiler, les touches et les règles de la simulation
 
 ---
 
-## 2. Diagramme de phases en « escargot » (spirale) – ⚠️ à réajuster
-> Réglages trouvés **avant** l'ajout du sexe chez les proies. Retestés avec le code actuel (6 × 2000 jours) : les deux espèces survivent toujours (~3650 proies / ~355 loups), cycles d'environ 175 jours dans 4 essais sur 6, mais **moins nets** qu'avec l'ancien code.
-> Depuis les duels, « Combats 20 % » veut dire « 20 % de chances que deux mâles s'affrontent » (avant : 20 % de mort par mâle) ; avec ces réglages, les loups s'éteignent parfois (6 simulations sur 60 en 1000 jours).
-> À faire : rechercher de nouveaux réglages.
+## 2. Diagramme de phases en « escargot » (spirale) – ✅ trouvé
 
-Recherche : 2500 réglages au hasard puis 600 variantes des meilleurs (chacune répétée 3 fois), 2000 jours.
-Résultat (ancien code) : spirale amortie autour de ~3700 proies / ~450 loups, cycles d'environ 120 jours, ~10 tours en 2000 jours, les deux espèces toujours vivantes (sur les 3 répétitions).
+Réglages trouvés avec le code actuel (sexe, gestation, duels, réussite de chasse).
 
 | Réglage | Proies | Prédateurs |
 |---|---|---|
-| Population initiale | 3000 | 400 |
-| Taux de reproduction | 30 % | 75 % |
-| Âge min. reproduction | 30 j | 20 j |
-| Petits par portée | 3 à 6 | 4 à 8 |
-| Délai de reproduction | off | 10 j |
+| Population initiale | 19440 | 3170 |
+| Taux de reproduction | 47 % | 91 % |
+| Âge min. reproduction | 0 j | 24 j |
+| Petits par portée | 3 à 6 | 5 à 6 |
+| Délai de reproduction | 1 j | 40 j |
 | Repro. si satiété > | off | off |
-| Mort de faim après | 5 j | 5 j |
+| Temps de gestation | 4 j | 3 j |
+| Mort de faim après | 4 j | 4 j |
 | Mort de vieillesse | on | off |
-| Combats | — | 20 % |
+| Réussite de la chasse | — | 100 % |
+| Proba. de combat | — | 44 % |
 
-Général : cases **25 px** — Herbe : **2** par case, repousse **1 j**.
-- ce qui a fait la différence par rapport aux anciens tests : les **portées** de plusieurs petits et la **satiété de départ aléatoire**
-- le tracé reste un peu bruité (hasard des rencontres) ; des cases plus petites (plus d'entités) devraient le lisser
+Général : cases **10 px** — Herbe : **3** par case, repousse **1 j**.
+
+- **Résultat** : 3 à 4 boucles nettes qui se resserrent autour de ~47 000 proies / ~14 400 loups, un tour tous les ~125 jours ; ensuite le hasard prend le dessus et la courbe tourne au centre
+- **Fiabilité** : les deux espèces vivantes dans 24 essais sur 24 (1500 jours)
+- **S'arrêter vers 500-600 jours** : la spirale est alors la plus lisible
+- **Lancer en Release**, animations coupées (touche A), « Jours par Espace » élevé : il y a jusqu'à ~110 000 animaux
+- **Population de départ à respecter** : avec trop de loups au départ (18 000 ou plus), les proies s'effondrent et il n'y a plus de spirale
+- Si c'est trop lent : cases **15 px** avec 8590 proies / 1400 loups ➜ même forme, mais moins de boucles et plus de bruit
+
+Pourquoi ça marche : plus il y a de cases, plus il y a d'animaux, et moins le hasard se voit. Le long délai de reproduction des loups (40 j) retarde leur réaction, ce qui aide sans doute la courbe à tourner (pas testé séparément).
 
 ---
 
-## 3. Divers
-- seuil de faim des prédateurs `tempsMortDeFaimC / 2` (`Grille.cpp:541`) ➜ éventuellement une variable dans `Variable.hpp`
+## 3. À corriger
+
+- « Mort de faim après » = **1 j** pour les prédateurs ➜ `tempsMortDeFaimC / 2` vaut 0 (`Grille.cpp:558`) : ils ne chassent jamais et meurent tous ; minimum du curseur à mettre à 2
 - « Repro. si satiété > » peut dépasser « Mort de faim après » (satiété max) ➜ plus aucune reproduction ; limiter le curseur au max de satiété
-- si `spawnH` et `spawnC` sont tous les deux sur off ➜ `gameLoop()` ne fait rien, mais le jour avance quand même
+- `naissanceParGestationPredateur` dans `gameLoopPredateur` (`Grille.cpp:459`) ne sert à rien : sans proies, les loups ne s'accouplent jamais, donc aucune gestation
+- ⚠ Ninja ne recompile pas toujours les `.cpp` quand un `.hpp` change ➜ **Générer ▸ Tout regénérer** après une modif d'en-tête
 
 ---
 
 ## 4. Ordre conseillé
-1. Retrouver des réglages pour l'escargot (§2)
-2. Extensions restantes (déplacements guidés)
+1. Les deux limites de curseur du §3 (rapide)
+2. Graine aléatoire + préréglage « Escargot » (valeurs du §2)
+3. Déplacements guidés
