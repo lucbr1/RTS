@@ -42,7 +42,10 @@ void CEntite::seDeplacer()
 	position.x = static_cast<float>(x * cellSize);
 	position.y = static_cast<float>(y * cellSize);
 
-	if (tempsAvantReproduction > 0)
+	if (tempsGestation == -1 && tempsAvantReproduction > 0)
 		tempsAvantReproduction--;
+
+	if (tempsGestation > 0)
+		tempsGestation--;
 	age++;
 }

@@ -404,30 +404,33 @@ void CGrille::reproductionProies(CCellule& cellule, int x, int y)
 			(proie->getSexe() == Sexe::Male ? males : femelles).push_back(proie);
 
 	size_t nbCouples = std::min(males.size(), femelles.size());
-	for (size_t i = 0; i < nbCouples; ++i)
-		naissanceProie(cellule, males[i], femelles[i], x, y);
+	for (size_t i = 0; i < nbCouples; ++i) 
+	{
+		if (randomReel() >= tauxReproductionH)
+			continue;
+		if (estCeQueTempsAvantReproductionH)
+		{
+			males[i]->setTempsAvantReproduction(tempsAvantReproductionH);
+			femelles[i]->setTempsAvantReproduction(tempsAvantReproductionH);
+		}
+		if (tempsGestationH == 0)
+			naissanceProie(cellule, x, y);
+		else
+			femelles[i]->setTempsGestation(tempsGestationH);
+	}	
 	males.clear();
 	femelles.clear();
-
 }
 
-// le couple (déjà apte) a une probabilité tauxReproductionH de donner une portée
-void CGrille::naissanceProie(CCellule& cellule, CProie* male, CProie* femelle, int x, int y)
+// ajoute une portée de faons dans la cellule
+void CGrille::naissanceProie(CCellule& cellule, int x, int y)
 {
-	if (randomReel() >= tauxReproductionH)
-		return;
+	ajouterAnimation(NaissanceProie, cellule.proies[0]->getPosition());
 
-	// std::max : si min > max, randomizer diviserait par 0
-	unsigned int nbBebes = randomizer(naissanceMinH, std::max(naissanceMinH, naissanceMaxH));
+	unsigned int nbBebes = randomizer(naissanceMinH, naissanceMaxH);
 	for (size_t i = 0; i < nbBebes; ++i)
 	{
 		cellule.proies.push_back(new CProie(x, y));
-	}
-	ajouterAnimation(NaissanceProie, male->getPosition());
-	if (estCeQueTempsAvantReproductionH)
-	{
-		male->setTempsAvantReproduction(tempsAvantReproductionH);
-		femelle->setTempsAvantReproduction(tempsAvantReproductionH);
 	}
 }
 
@@ -439,6 +442,7 @@ void CGrille::gameLoopProie()
 		for (int x = 0; x < grille[y].size(); ++x)
 		{
 			reproductionProies(grille[y][x], x, y);
+			naissanceParGestationProie(grille[y][x], x, y);
 		}
 	}
 }
@@ -447,10 +451,13 @@ void CGrille::gameLoopProie()
 void CGrille::gameLoopPredateur()
 {
 	deplacement();
-	for (auto& ligne : grille)
+	for (int y = 0; y < grille.size(); ++y)
 	{
-		for (auto& cellule : ligne)
-			combatPredateurs(cellule);
+		for (int x = 0; x < grille[y].size(); ++x)
+		{
+			combatPredateurs(grille[y][x]);
+			naissanceParGestationPredateur(grille[y][x], x, y);
+		}
 	}
 }
 
@@ -514,30 +521,30 @@ void CGrille::combatEtReproductionPredateurs(CCellule& cellule, int x, int y)
 
 	size_t nbCouples = std::min(males.size(), femelles.size());
 	for (size_t i = 0; i < nbCouples; ++i)
-		naissancePredateur(cellule, males[i], femelles[i], x, y);
+	{
+		if (randomReel() >= tauxReproductionC)
+			continue;
+		if (estCeQueTempsAvantReproductionC)
+		{
+			males[i]->setTempsAvantReproduction(tempsAvantReproductionC);
+			femelles[i]->setTempsAvantReproduction(tempsAvantReproductionC);
+		}
+		if (tempsGestationC == 0)
+			naissancePredateur(cellule, x, y);
+		else 
+			femelles[i]->setTempsGestation(tempsGestationC);	
+	}
 	males.clear();
 	femelles.clear();
 }
 
-// le couple (déjà apte) a une probabilité tauxReproductionC de donner une portée
-void CGrille::naissancePredateur(CCellule& cellule, CPredateur* male, CPredateur* femelle, int x, int y)
+// ajoute une portée de louveteaux dans la cellule
+void CGrille::naissancePredateur(CCellule& cellule, int x, int y)
 {
-	if (randomReel() >= tauxReproductionC)
-		return;
-
-	// std::max : si min > max, randomizer diviserait par 0
-	unsigned int nbBebes = randomizer(naissanceMinC, std::max(naissanceMinC, naissanceMaxC));
+	ajouterAnimation(NaissancePredateur, cellule.predateurs[0]->getPosition());
+	unsigned int nbBebes = randomizer(naissanceMinC, naissanceMaxC);
 	for (size_t i = 0; i < nbBebes; ++i)
-	{
 		cellule.predateurs.push_back(new CPredateur(x, y));
-	}
-	ajouterAnimation(NaissancePredateur, male->getPosition());
-
-	if (estCeQueTempsAvantReproductionC)
-	{
-		male->setTempsAvantReproduction(tempsAvantReproductionC);
-		femelle->setTempsAvantReproduction(tempsAvantReproductionC);
-	}
 }
 
 // chaque prédateur affamé mange une proie de sa cellule
@@ -568,11 +575,12 @@ void CGrille::gameLoopProiePredateur()
 		{
 			auto& cellule = grille[y][x];
 			combatEtReproductionPredateurs(cellule, x, y);
+			naissanceParGestationPredateur(cellule, x, y);
+			naissanceParGestationProie(cellule, x, y);
 			predation(cellule);
 			reproductionProies(cellule, x, y);
 		}
 	}
-	
 }
 
 void CGrille::mettreAJourHerbe()
@@ -591,6 +599,34 @@ void CGrille::mettreAJourHerbe()
 						cellule.tempsAvantReapparitionHerbe = tempsAvantReapparitionHerbe;
 				}	
 			}
+		}
+	}
+}
+
+void CGrille::naissanceParGestationPredateur(CCellule& cellule, int x, int y)
+{
+	const size_t nb = cellule.predateurs.size();
+	for (size_t i = 0; i < nb; ++i)
+	{
+		auto predateur = cellule.predateurs[i];
+		if (predateur->getTempsGestation() == 0)
+		{
+			naissancePredateur(cellule, x, y);
+			predateur->setTempsGestation(-1);
+		}
+	}
+}
+ 
+void CGrille::naissanceParGestationProie(CCellule& cellule, int x, int y)
+{
+	const size_t nb = cellule.proies.size();
+	for (size_t i = 0; i < nb; ++i)
+	{
+		auto proie = cellule.proies[i];
+		if (proie->getTempsGestation() == 0)
+		{
+			naissanceProie(cellule, x, y);
+			proie->setTempsGestation(-1);
 		}
 	}
 }

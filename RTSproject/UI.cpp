@@ -510,6 +510,7 @@ CInterface::CInterface(const sf::Font& font)
 	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Petits max. par portée", naissanceMaxH, 1, 10, p, nullptr, ""));
 	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionH, 0, 50, p), &estCeQueTempsAvantReproductionH);
 	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionH, 0, 50, p), &reproductionEnFonctionDeLaSatieteH);
+	ajouter(proies.droite, std::make_unique<CCurseur>(font, "Temps de Gestation", tempsGestationH, 0, 100, p));
 
 	// --- prédateurs : population et survie
 	const sf::Color c = Theme::predateur;
@@ -526,6 +527,7 @@ CInterface::CInterface(const sf::Font& font)
 	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Petits max. par portée", naissanceMaxC, 1, 10, c, nullptr, ""));
 	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Délai de reproduction", tempsAvantReproductionC, 0, 50, c), &estCeQueTempsAvantReproductionC);
 	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Repro. si satiété >", seuilSatieteReproductionC, 0, 50, c), &reproductionEnFonctionDeLaSatieteC);
+	ajouter(predateurs.droite, std::make_unique<CCurseur>(font, "Temps de Gestation", tempsGestationC, 0, 100, c));
 
 	for (const CCarte* carte : { &general, &herbe, &proies, &predateurs })
 		for (const ListeWidgets* liste : { &carte->gauche, &carte->droite })

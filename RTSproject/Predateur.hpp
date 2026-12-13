@@ -12,6 +12,6 @@ public:
 	void seDeplacer() override;
 	bool peutSeReproduire() const {
 		return age >= ageMinReproductionC && tempsAvantReproduction == 0
-			&& (reproductionEnFonctionDeLaSatieteC ? getSatiete() > seuilSatieteReproductionC : true);
+			&& (reproductionEnFonctionDeLaSatieteC ? getSatiete() > seuilSatieteReproductionC : true) && getTempsGestation() == -1;
 	}
 };

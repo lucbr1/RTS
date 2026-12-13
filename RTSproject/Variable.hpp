@@ -28,6 +28,8 @@ inline bool reproductionEnFonctionDeLaSatieteH = true; // les proies se reprodui
 inline double seuilSatieteReproductionH = 2; // seuil de satiété pour la reproduction (0 à satiete)
 inline double mortaliteInitialeH = 0.0005; // probabilité qu'une proie meure dès le début de la simulation (0 à 1)
 inline double coefficientRisqueMortH = 0.00082; // coefficient de risque de mortalité (0 à 1) naturelle (vieillesse)
+inline unsigned int tempsGestationH = 30; // jours de gestation
+
 
 inline unsigned int naissanceMinH = 1; // nombre minimum de faons par naissance
 inline unsigned int naissanceMaxH = 1; // nombre maximum de faons par naissance
@@ -49,6 +51,7 @@ inline double seuilSatieteReproductionC = 20; // seuil de satiété pour la repr
 inline double mortaliteInitialeC = 0.0003; // probabilité qu'un prédateur meure dès le début de la simulation (0 à 1)
 inline double coefficientRisqueMortC = 0.00118; // coefficient de risque de mortalité (0 à 1) naturelle (vieillesse)
 inline double probaChasseReussite = 0.5; // probabilité qu'un prédateur affamé attrape une proie (0 à 1)
+inline unsigned int tempsGestationC = 30; // jours de gestation
 
 inline unsigned int naissanceMinC = 1; // nombre minimum de louveteaux par naissance
 inline unsigned int naissanceMaxC = 1; // nombre maximum de louveteaux par naissance

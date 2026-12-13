@@ -9,7 +9,6 @@
 ## 1. Ce qu'il reste du TP (partie 3)
 
 ### Extensions (partie 4)
-- [ ] gestation : naissance N jours après l'accouplement (un délai favorise les cycles)
 - [ ] déplacements guidés (loups vers les proies, proies vers l'herbe)
 
 ---
@@ -49,4 +48,4 @@ Général : cases **25 px** — Herbe : **2** par case, repousse **1 j**.
 
 ## 4. Ordre conseillé
 1. Retrouver des réglages pour l'escargot (§2)
-2. Extensions restantes (gestation, chasse qui peut rater, déplacements guidés)
+2. Extensions restantes (déplacements guidés)
