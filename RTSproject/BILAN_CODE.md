@@ -26,7 +26,6 @@ Tout doit être dans une branche nommée **`release`** du dépôt.
 
 ## 2. À corriger
 
-- **Faim des proies** : `Grille.cpp:371` compare la satiété à `seuilSatieteReproductionH`, qui est le réglage « Repro. si satiété > ». Ce réglage change donc quand les proies mangent, **même quand son interrupteur est éteint** ➜ utiliser `tempsMortDeFaimH / 2`, comme pour les loups (`:558`). Avec les valeurs par défaut, le résultat est le même (seuil de 2)
 - `naissanceParGestationPredateur` dans `gameLoopPredateur` (`Grille.cpp:459`) ne sert à rien : sans proies, les loups ne s'accouplent jamais, donc aucune gestation
 - ⚠ Ninja ne recompile pas toujours les `.cpp` quand un `.hpp` change ➜ **Générer ▸ Tout regénérer** après une modif d'en-tête (c'est le cas ici : `UI.hpp` a changé)
 
@@ -45,14 +44,35 @@ Tout doit être dans une branche nommée **`release`** du dépôt.
 
 ---
 
-## 4. Diagramme de phases en « escargot » (spirale) – ⏳ recherche en cours
+## 4. Diagramme de phases en « escargot » (spirale) – ✅ trouvé
 
-Les valeurs par défaut actuelles ne donnent plus une belle spirale depuis les changements sur la faim des proies et les combats entre adultes. Nouveau réglage à venir.
+Réglages trouvés avec le code actuel (faim des proies, combats entre adultes). Ce sont les **valeurs par défaut** de `Variable.hpp` : rien à régler au lancement. En **gras**, ce qui a changé par rapport au réglage précédent.
+
+| Réglage | Proies | Prédateurs |
+|---|---|---|
+| Population initiale | 19440 | **2590** |
+| Taux de reproduction | **73 %** | **95 %** |
+| Âge min. reproduction | 0 j | 24 j |
+| Petits par portée | 3 à 6 | 5 à 6 |
+| Délai de reproduction | 1 j | 40 j |
+| Repro. si satiété > | off | off |
+| Temps de gestation | 4 j | **0 j** |
+| Mort de faim après | 4 j | 4 j |
+| Mort de vieillesse | on | off |
+| Réussite de la chasse | — | **94 %** |
+| Proba. de combat | — | 44 % |
+
+Général : cases 10 px — Herbe : **1** par case, repousse **2 j**.
+
+- **S'arrêter vers 450 jours** : 4 à 5 boucles qui se resserrent sans se croiser (net sur 6 lancements sur 6). Ensuite, le hasard prend le dessus et la courbe tourne au centre
+- **Équilibre** : ~36 000 proies / ~11 000 loups, un tour tous les ~100 jours
+- **Fiabilité** : les deux espèces vivantes dans 24 essais sur 24 (1500 jours)
+- **Lancer en Release**, animations coupées (touche A), « Jours par Espace » élevé : il y a jusqu'à ~86 000 animaux
+- ⚠ Ce réglage dépend des règles : après un changement dans `Grille.cpp`, revérifier la spirale
 
 ---
 
 ## 5. Ordre conseillé
-1. Faim des proies (§2, une ligne)
-2. Graine aléatoire + préréglage « Escargot »
-3. Plaquette ou diaporama, et inscription en amphi
-4. Branche `release` : nettoyage, matrice, ZIP testé sur un autre PC
+1. Graine aléatoire + préréglage « Escargot »
+2. Plaquette ou diaporama, et inscription en amphi
+3. Branche `release` : nettoyage, matrice, ZIP testé sur un autre PC

@@ -17,7 +17,7 @@ inline sf::Color gridColor = sf::Color(255, 255, 255);
 //Proies
 inline bool spawnH = true;
 inline unsigned int popInitialeH = 19440;
-inline double tauxReproductionH = 0.47;
+inline double tauxReproductionH = 0.73;
 inline unsigned int ageMinReproductionH = 0;
 inline bool mortNaturelleH = true; // mort de vieillesse (loi de Gompertz, voir isDead)
 inline bool estCeQueTempsAvantReproductionH = true;
@@ -36,8 +36,8 @@ inline unsigned int naissanceMaxH = 6; // nombre maximum de faons par naissance
 
 //Prédateurs
 inline bool spawnC = true;
-inline unsigned int popInitialeC = 3170;
-inline double tauxReproductionC = 0.91;
+inline unsigned int popInitialeC = 2590;
+inline double tauxReproductionC = 0.95;
 inline unsigned int ageMinReproductionC = 24;
 inline bool mortNaturelleC = false; // mort de vieillesse (loi de Gompertz, voir isDead)
 inline bool estCeQueTempsAvantReproductionC = true;
@@ -50,15 +50,15 @@ inline bool reproductionEnFonctionDeLaSatieteC = false; // les predateurs se rep
 inline double seuilSatieteReproductionC = 20; // seuil de satiété pour la reproduction (0 à satiete)
 inline double mortaliteInitialeC = 0.0003; // probabilité qu'un prédateur meure dès le début de la simulation (0 à 1)
 inline double coefficientRisqueMortC = 0.00118; // coefficient de risque de mortalité (0 à 1) naturelle (vieillesse)
-inline double probaChasseReussite = 1.0; // probabilité qu'un prédateur affamé attrape une proie (0 à 1)
-inline unsigned int tempsGestationC = 3; // jours de gestation
+inline double probaChasseReussite = 0.94; // probabilité qu'un prédateur affamé attrape une proie (0 à 1)
+inline unsigned int tempsGestationC = 0; // jours de gestation
 
 inline unsigned int naissanceMinC = 5; // nombre minimum de louveteaux par naissance
 inline unsigned int naissanceMaxC = 6; // nombre maximum de louveteaux par naissance
 
 //Cellules
-inline unsigned int quantiteMaxHerbe = 3; // quantité maximale d'herbe dans une cellule
-inline unsigned int tempsAvantReapparitionHerbe = 1; // jours avant que l'herbe ne repousse
+inline unsigned int quantiteMaxHerbe = 1; // quantité maximale d'herbe dans une cellule
+inline unsigned int tempsAvantReapparitionHerbe = 2; // jours avant que l'herbe ne repousse
 
 //Animations
 inline float dureeAnimation = 1.5f; // secondes
